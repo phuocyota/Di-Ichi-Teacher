@@ -22,6 +22,7 @@ vi.mock('../../hooks/useClassroomSocket.js', () => ({ useClassroomSocket: ({ onE
 vi.mock('./ClassroomStage.jsx', () => ({ ClassroomStage: () => null }))
 vi.mock('./ClassroomPanels.jsx', () => ({ ClassroomPanels: ({ participants }) => <div>{participants}</div> }))
 vi.mock('./ConnectionBanner.jsx', () => ({ ConnectionBanner: () => null }))
+vi.mock('../../hooks/useClassroomRecording.js', () => ({ useClassroomRecording: () => ({ enabled: false, canManage: false, recording: null, roomRecording: false, busy: false }) }))
 vi.mock('./ClassroomBoard.jsx', () => ({ ClassroomBoard: () => null }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('../../services/classroomApi.js', async (importOriginal) => ({

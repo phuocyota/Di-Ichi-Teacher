@@ -18,6 +18,7 @@ import { ProfilePage } from "../pages/Profile/ProfilePage.jsx";
 import { LoginPage } from "../pages/Login/LoginPage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { OnlineClassesPage } from "../pages/OnlineClassroom/OnlineClassesPage.jsx";
+import { ClassroomRecordingsPage } from "../pages/OnlineClassroom/ClassroomRecordingsPage.jsx";
 import { TeacherClassroomPage } from "../pages/OnlineClassroom/TeacherClassroomPage.jsx";
 import { LegacyLocaleRedirect, LocaleLayout } from "./LocaleLayout.jsx";
 
@@ -56,6 +57,7 @@ const routesForLocale = (locale) => ({
         { path: "ket-qua-hoc-tap", element: <LearningResultsPage /> },
         { path: "ho-so-ca-nhan", element: <ProfilePage /> },
         { path: "lop-hoc-online", element: <OnlineClassesPage /> },
+        { path: "ban-ghi-lop-hoc", element: <ClassroomRecordingsPage /> },
       ],
     },
     {

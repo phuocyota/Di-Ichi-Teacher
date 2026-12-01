@@ -3,6 +3,7 @@ import {
   CalendarDays,
   CheckSquare,
   ClipboardList,
+  Film,
   GraduationCap,
   LayoutDashboard,
   NotebookTabs,
@@ -31,6 +32,12 @@ export const menuItems = [
     label: "Lớp học Online",
     path: "/lop-hoc-online",
     icon: Video,
+    badge: null,
+  },
+  {
+    label: "Bản ghi lớp học",
+    path: "/ban-ghi-lop-hoc",
+    icon: Film,
     badge: null,
   },
   {

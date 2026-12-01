@@ -38,3 +38,35 @@
 - git diff --check qua ở các repo thay đổi source. Không deploy hoặc ghi DB thật; không commit. Giữ unrelated working tree đã có.
 - Artifact: /Users/se140866/code/work/di-ichi-workspace/.ai/reviews/assignment-flow/IMPLEMENTATION_REPORT.md và TASKS.md.
 - Chờ Claude review; chưa nghiệm thu. Q1–Q7 đã xác nhận mặc định; GĐ 2–5 chờ kết quả preflight DB/log do người dùng cung cấp.
+
+## 2026-11-12 — Homework từ giáo án / đang triển khai
+- User phê duyệt homework dùng giáo án, server tự chấm, theo dõi xem/làm và chart % trước buổi học; chỉ viết migration và kiểm thử DB cô lập, không DB thật/deploy.
+- Tasks HL-01…06 và proposal tại workspace assignment-flow. Backend snapshot/roster/answer events + endpoints đã viết/build qua; Teacher/Student UI đang triển khai test. Không tự nghiệm thu hoặc mở GĐ 2–5 cũ.
+
+## 2026-11-12 — Homework từ giáo án / triển khai và kiểm thử
+- User phê duyệt “Đồng ý triển khai, chỉ kiểm thử DB cô lập”. Không chạy migration/data production, không deploy, không commit. Scope mới độc lập, không mở GĐ 2–5 cũ hoặc nghiệm thu GĐ 1.
+- Báo cáo cross-repo: ../di-ichi-workspace/.ai/reviews/assignment-flow/HOMEWORK_LESSON_IMPLEMENTATION_REPORT.md; tasks HL-01…06, HL-AC01…09 và logs/diffs trong homework-lesson-evidence/.
+- Bài tập có form chọn giáo án sở hữu/lớp/hạn/buổi học và report riêng /bai-tap/:homeworkId/bao-cao cho cả locale. Recharts + bảng từng học viên, explicit frozen roster/cutoff, coverage, tạm tính, empty/error/retry; giữ workflow manual cũ.
+- Teacher168tests/24files PASS với NODE_OPTIONS=--no-experimental-webstorage trên Node25.5.0 (jsdom storage). Build /tmp/homework-lesson-teacher-dist PASS, lint exit0 còn warnings file có sẵn; không warnings mới trong portal/homework. Bản dịch mới trong uiTranslations, giữ formatting gốc.
+- Chờ Claude independent review. Chưa browser E2E nối chung Teacher→Backend→Student với DB cô lập; không đánh dấu manual PASS/acceptance. Giữ nguyên bằng chứng review GĐ 1.
+
+### Bổ sung xác minh cuối / 2026-11-12
+- Player Student dùng optional initialValues để khôi phục quiz/matching/ordering/group-sort từ server khi mở lại, không tự gửi answer event. Integration player thật6 tests và full Student90tests/build PASS. Teacher168/backend207/CRM43 giữ kết quả đã ghi. Report/evidence cross-repo đã cập nhật; vẫn chờ review và browser E2E cô lập.
+
+## 2026-11-15 — teacher-pdf-lesson-upload / Claude / planning
+- Đã viết REQUIREMENTS, ANALYSIS, DESIGN, TASKS, HANDOFF, STATE tại `/Users/se140866/code/work/di-ichi-workspace/.ai/features/teacher-pdf-lesson-upload/`.
+- Quyết định: mở rộng Thư viện bài giảng; giáo viên tự xuất bản PDF cho lớp mình, không duyệt; học sinh xem + tải. Không migration; Student/CRM không sửa code.
+- Trạng thái: awaiting_approval. Chưa sửa code ứng dụng. Developer sau duyệt: Codex (backend T1–T4, rồi Teacher T5–T6).
+
+## 2026-11-15 — teacher-pdf-lesson-upload / Codex / triển khai
+- User yêu cầu triển khai theo feature; T1–T6 đã code và kiểm tra tự động. T7 browser pending; chưa nghiệm thu/deploy.
+- Files: src/library/LessonLibrary.jsx, src/library/LessonLibrary.css, src/library/LessonLibrary.test.jsx, src/i18n/uiTranslations.js.
+- Focused 14 tests; full Vitest 215 tests / 33 files PASS. npm run lint exit 0 còn warnings hiện có; npm run build PASS còn bundle size warning. NODE_OPTIONS=--no-experimental-webstorage khi chạy Vitest.
+- Report: IMPLEMENTATION_REPORT.md và ../di-ichi-workspace/.ai/features/teacher-pdf-lesson-upload/IMPLEMENTATION_REPORT.md; logs trong evidence/.
+- Backend HTTP/RLS 140 checks, Student library UI 6 tests PASS; không sửa Student/CRM. AC-10 giữ HTTP 401 tại AuthGuard cho tài khoản/staff không hợp lệ, service vẫn 403.
+- Tiếp theo: independent review và browser E2E với backend/DB cô lập. Không backend local :3004; không khởi động AppModule/seed bằng .env thật. Không migration/deploy/commit; giữ unrelated changes.
+
+## 2026-11-15 — teacher-pdf-lesson-upload / tiếp tục Teacher UI
+- User báo đã deploy, yêu cầu tiếp tục giao diện. Hoàn thiện hướng dẫn hai bước, batch PDF upload tuần tự/tiến độ/quota, lỗi từng tệp và retry detail sau upload thành công; create chuyển My lessons, client publish validation, single-flight mutation.
+- Teacher full221/33files (library20), lint exit0 warnings cũ, build và diff-check PASS. Logs teacher-ui-* trong feature evidence; report đã append. Không đổi backend/Student/CRM.
+- Chưa xác minh browser bản deploy vì browser access host unavailable; không tạo dữ liệu thật, deploy UI bổ sung hoặc commit. Cần browser regression với phiên đăng nhập hợp lệ.

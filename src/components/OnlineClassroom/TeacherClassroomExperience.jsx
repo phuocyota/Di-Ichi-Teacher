@@ -28,6 +28,8 @@ import {
 import { useClassroomSocket } from '../../hooks/useClassroomSocket.js';
 import { ClassroomBoard } from './ClassroomBoard.jsx';
 import { ParticipantPanel } from './ParticipantPanel.jsx';
+import { RecordingButton, RecordingIndicator } from './RecordingControls.jsx';
+import { useClassroomRecording } from '../../hooks/useClassroomRecording.js';
 
 export const TeacherClassroomExperience = ({
   joinData,
@@ -58,6 +60,7 @@ export const TeacherClassroomExperience = ({
   const kickRequests = useRef(new Set());
   const rosterRequest = useRef(0);
   const room = useRoomContext();
+  const recording = useClassroomRecording(joinData.scheduleId);
   const loadParticipants = useCallback(async () => {
     const request = ++rosterRequest.current;
     try {
@@ -361,6 +364,18 @@ export const TeacherClassroomExperience = ({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <RecordingIndicator
+              recording={recording.recording}
+              roomRecording={recording.roomRecording}
+            />
+            <RecordingButton
+              enabled={recording.enabled}
+              canManage={recording.canManage}
+              recording={recording.recording}
+              busy={recording.busy}
+              onStart={recording.start}
+              onStop={recording.stop}
+            />
             {presenting && (
               <span className="live-presentation-badge" role="status">
                 Đang trình chiếu
