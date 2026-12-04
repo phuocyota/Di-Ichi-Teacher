@@ -16,6 +16,7 @@ import { GradingPage } from "../pages/Grading/GradingPage.jsx";
 import { LearningResultsPage } from "../pages/LearningResults/LearningResultsPage.jsx";
 import { ProfilePage } from "../pages/Profile/ProfilePage.jsx";
 import { LoginPage } from "../pages/Login/LoginPage.jsx";
+import { UserGuidePage } from "../pages/UserGuide/UserGuidePage.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { OnlineClassesPage } from "../pages/OnlineClassroom/OnlineClassesPage.jsx";
 import { ClassroomRecordingsPage } from "../pages/OnlineClassroom/ClassroomRecordingsPage.jsx";
@@ -28,6 +29,7 @@ const routesForLocale = (locale) => ({
   children: [
     { index: true, element: <Navigate to={`/${locale}/login`} replace /> },
     { path: "login", element: <LoginPage /> },
+    { path: "huong-dan", element: <UserGuidePage /> },
     {
       element: (
         <ProtectedRoute>

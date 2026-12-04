@@ -1,6 +1,6 @@
 import React from "react";
 import { useState } from "react";
-import { useLocation, useNavigate } from "../../routes/localizedRouter.jsx";
+import { Link, useLocation, useNavigate } from "../../routes/localizedRouter.jsx";
 import { toast } from "sonner";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import logo from "../../assets/logo/LOGO_Diichi.webp";
@@ -143,6 +143,12 @@ export const LoginCard = () => {
           {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>
       </form>
+      <Link
+        to="/huong-dan"
+        className="mt-4 block rounded-md py-2 text-center text-sm font-bold text-orange-800 underline underline-offset-4 hover:text-orange-950"
+      >
+        Hướng dẫn
+      </Link>
     </section>
   );
 };

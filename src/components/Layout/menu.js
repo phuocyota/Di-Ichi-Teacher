@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarDays,
+  CircleHelp,
   CheckSquare,
   ClipboardList,
   Film,
@@ -71,4 +72,5 @@ export const menuItems = [
     icon: UserRound,
     badge: null,
   },
+  { label: "Hướng dẫn", path: "/huong-dan", icon: CircleHelp, badge: null },
 ];

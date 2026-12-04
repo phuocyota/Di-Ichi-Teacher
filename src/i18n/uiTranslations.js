@@ -1,6 +1,7 @@
 // Vietnamese source labels shared by the portal's DOM translation layer.
 export const uiExact = {
   // Ghi hình lớp học online
+  'Hướng dẫn': 'User guide',
   'Bản ghi lớp học': 'Class recordings',
   'Xem lại và tải video các buổi học online đã ghi.': 'Watch and download recorded online classes.',
   'Đang tải bản ghi...': 'Loading recordings...',

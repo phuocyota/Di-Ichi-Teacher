@@ -54,6 +54,7 @@ describe('Locale routes', () => {
     expect(await screen.findByRole('heading', { name: 'Teaching schedule' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(screen.getByRole('link', { name: 'My lesson plans' })).toHaveAttribute('href', '/en/giao-an');
+    expect(screen.getByRole('link', { name: 'User guide' })).toHaveAttribute('href', '/en/huong-dan');
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'vi' } });
     await waitFor(() => expect(router.state.location.pathname).toBe('/vn/lich-giang-day'));
     expect(router.state.location.search).toBe('?week=2026-11-02');
@@ -79,6 +80,28 @@ describe('Locale routes', () => {
     expect(router.state.location.pathname).toBe('/vn/lich-giang-day');
     expect(router.state.location.search).toBe('?week=2026-11-02');
     expect(router.state.location.hash).toBe('#calendar');
+  });
+  it('opens the public guide from a legacy URL and keeps sections and destinations localized', async () => {
+    localStorage.removeItem('diIchiTeacherSession');
+    mount('/huong-dan');
+    expect(await screen.findByRole('heading', { name: 'Hướng dẫn sử dụng Di-Ichi Teacher' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/vn/huong-dan');
+    expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/vn/login');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Dạy online và xem bản ghi' }));
+    await waitFor(() => expect(router.state.location.hash).toBe('#lop-online'));
+    expect(screen.getByRole('region', { name: 'Dạy online và xem bản ghi' })).toHaveFocus();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ngôn ngữ' }), { target: { value: 'en' } });
+    expect(await screen.findByRole('heading', { name: 'Di-Ichi Teacher user guide' })).toBeInTheDocument();
+    expect(router.state.location.hash).toBe('#lop-online');
+
+    const onlineClasses = screen.getByRole('link', { name: 'Open Online classes' });
+    expect(onlineClasses).toHaveAttribute('href', '/en/lop-hoc-online');
+    fireEvent.click(onlineClasses);
+    expect(await screen.findByRole('heading', { name: 'Teacher login' })).toBeInTheDocument();
+    expect(router.state.location.state.from).toBe('/en/lop-hoc-online');
+    fireEvent.click(await screen.findByRole('link', { name: 'User guide' }));
+    expect(await screen.findByRole('heading', { name: 'Di-Ichi Teacher user guide' })).toBeInTheDocument();
   });
   it('uses the saved language for the root entry and localizes expired-session redirects', async () => {
     localStorage.setItem('di-ichi-language', 'en');
