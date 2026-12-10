@@ -55,7 +55,8 @@ export const userGuide = {
         link: "Mở Lớp học Online",
         steps: [
           "Mở Lớp học Online và chọn Bắt đầu lớp hoặc Vào lại lớp khi nút khả dụng. Kiểm tra mic và camera trước khi bấm Vào lớp.",
-          "Nếu lớp có tính năng ghi hình, chọn Ghi hình khi cần và Dừng ghi hình khi đã xong.",
+          "Nếu lớp có tính năng ghi hình, bật mic hoặc camera (hoặc chia sẻ màn hình) trước, rồi chọn Ghi hình. Bản ghi chỉ bắt đầu khi lớp có âm thanh hoặc hình ảnh; khi xong, chọn Dừng ghi.",
+          "Video chỉ ghi camera, mic và màn hình được chia sẻ. Muốn bản ghi có bảng trắng hoặc bài giảng, hãy chia sẻ màn hình khi trình bày.",
           "Mở Bản ghi lớp học để xem lại hoặc tải video sau khi hệ thống xử lý xong.",
         ],
       },
@@ -126,7 +127,8 @@ export const userGuide = {
         link: "Open Online classes",
         steps: [
           "Open Online classes and select Start class or Rejoin class when available. Check your mic and camera before selecting Join class.",
-          "If recording is available, select Record when you need it and Stop recording when you are done.",
+          "If recording is available, turn on your microphone or camera (or share your screen) first, then select Record. Recording starts only once the class has audio or video; select Stop recording when you are done.",
+          "Recordings include cameras, microphones and shared screens only. To include the whiteboard or lesson content, share your screen while presenting.",
           "Open Class recordings to play or download the video once processing is complete.",
         ],
       },
