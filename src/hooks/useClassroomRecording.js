@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRoomContext } from '@livekit/components-react';
-import { RoomEvent } from 'livekit-client';
+import { useRoomContext, useTracks } from '@livekit/components-react';
+import { RoomEvent, Track } from 'livekit-client';
 import { toast } from 'sonner';
 import {
   getCurrentRecording,
@@ -19,6 +19,11 @@ const EMPTY = { enabled: false, canManage: false, recording: null };
  */
 export function useClassroomRecording(scheduleId) {
   const room = useRoomContext();
+  const tracks = useTracks(
+    [Track.Source.Camera, Track.Source.Microphone, Track.Source.ScreenShare],
+    { onlySubscribed: false },
+  );
+  const hasPublishedTrack = tracks.some(({ publication }) => Boolean(publication));
   const [state, setState] = useState(EMPTY);
   const [roomRecording, setRoomRecording] = useState(Boolean(room?.isRecording));
   const [busy, setBusy] = useState(false);
@@ -105,5 +110,5 @@ export function useClassroomRecording(scheduleId) {
     [run, scheduleId, recordingId],
   );
 
-  return { ...state, roomRecording, busy, start, stop };
+  return { ...state, roomRecording, hasPublishedTrack, busy, start, stop };
 }

@@ -372,6 +372,7 @@ export const TeacherClassroomExperience = ({
               enabled={recording.enabled}
               canManage={recording.canManage}
               recording={recording.recording}
+              hasPublishedTrack={recording.hasPublishedTrack}
               busy={recording.busy}
               onStart={recording.start}
               onStop={recording.stop}
