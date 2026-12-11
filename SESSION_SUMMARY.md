@@ -70,3 +70,11 @@
 - User báo đã deploy, yêu cầu tiếp tục giao diện. Hoàn thiện hướng dẫn hai bước, batch PDF upload tuần tự/tiến độ/quota, lỗi từng tệp và retry detail sau upload thành công; create chuyển My lessons, client publish validation, single-flight mutation.
 - Teacher full221/33files (library20), lint exit0 warnings cũ, build và diff-check PASS. Logs teacher-ui-* trong feature evidence; report đã append. Không đổi backend/Student/CRM.
 - Chưa xác minh browser bản deploy vì browser access host unavailable; không tạo dữ liệu thật, deploy UI bổ sung hoặc commit. Cần browser regression với phiên đăng nhập hợp lệ.
+
+## 2026-12-11 — online-classroom-engagement / Codex / Teacher FE-T1–T3
+
+- FE-T1 thêm processor camera dùng chung pre-join và phòng LiveKit, preference theo tài khoản, 4 nền và 7 sticker SVG tự vẽ, ảnh IndexedDB, WASM/model tự phục vụ và cơ chế tự giảm hiệu ứng.
+- FE-T2 thêm timer, dice, name wheel theo server state và toggle quyền hiệu ứng học sinh. FE-T3 thêm chia nhóm, chuyển/thăm nhóm, thông báo, yêu cầu hỗ trợ, tự đóng và lọc media. Tool/breakout chỉ hiện theo feature flags từ socket join ack.
+- File chính nằm trong `src/classroom-effects/`, `src/classroom-tools/`, `public/mediapipe/`, `src/components/OnlineClassroom/`, `src/pages/OnlineClassroom/TeacherClassroomPage.jsx`, socket hooks/subscription, vòng quay lesson planner và i18n. Chi tiết file, nguồn/giấy phép asset và bước kiểm thử nằm ở `.ai/features/online-classroom-engagement/IMPLEMENTATION_REPORT.md`.
+- Full Vitest 275/275 test, 43 file. Focused 81/81 test, 19 file. Chạy Vitest với `NODE_OPTIONS=--no-experimental-webstorage` trên Node v25.5.0. Build exit 0, 3.016 modules. Lint exit 0, 0 lỗi và 3 warning cũ. `git diff --check` pass.
+- Tiếp theo xác nhận browser, WebRTC, FPS thiết bị thấp và kiểm thử Teacher–Student với backend cô lập. Browser access host chưa khả dụng. Không commit, push, deploy, chạy backend hoặc migration.

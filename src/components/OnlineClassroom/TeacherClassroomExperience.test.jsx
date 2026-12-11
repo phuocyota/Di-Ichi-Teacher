@@ -217,3 +217,20 @@ describe('Teacher roster cập nhật theo sự kiện', () => {
     }
   })
 })
+
+it('uses join-ack flags for the engagement toolbar independently of HTTP flags', async () => {
+  render(<TeacherClassroomExperience joinData={{ scheduleId: 'schedule-id', isHost: true, permissions: {}, features: { tools: true, breakout: true } }}
+    onLeave={vi.fn()} onDeviceError={vi.fn()} />)
+  expect(screen.queryByRole('button', { name: 'Công cụ tương tác' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Chia nhóm' })).not.toBeInTheDocument()
+  await act(async () => mocks.onEvent('classroom:resynced', {
+    scheduleId: 'schedule-id', features: { tools: true, breakout: false },
+  }))
+  expect(screen.getByRole('button', { name: 'Công cụ tương tác' })).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Chia nhóm' })).not.toBeInTheDocument()
+  await act(async () => mocks.onEvent('classroom:resynced', {
+    scheduleId: 'schedule-id', features: { tools: false, breakout: true },
+  }))
+  expect(screen.queryByRole('button', { name: 'Công cụ tương tác' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Chia nhóm' })).toBeVisible()
+})

@@ -1,13 +1,14 @@
 import { ClassroomWhiteboard } from './ClassroomWhiteboard.jsx';
 import { ClassroomLesson } from './ClassroomLesson.jsx';
 import './classroom.css';
-import { BookOpen, PenLine, Radio, Users, MessageSquare } from 'lucide-react';
+import { BookOpen, PenLine, Radio, Users, MessageSquare, Sparkles, Timer, Group, X } from 'lucide-react';
 import { EndSessionDialog } from './EndSessionDialog.jsx';
 import { ClassroomStage } from './ClassroomStage.jsx';
 import { ClassroomPanels } from './ClassroomPanels.jsx';
 import { ConnectionBanner } from './ConnectionBanner.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AudioTrack,
   ControlBar,
   LayoutContextProvider,
   RoomAudioRenderer,
@@ -25,14 +26,33 @@ import {
   readmitStudent,
   isFeatureDisabledError,
 } from '../../services/classroomApi.js';
-import { useClassroomSocket } from '../../hooks/useClassroomSocket.js';
+import { useLiveState } from '../../classroom-tools/useLiveState.js';
+import { ToolsOverlay } from '../../classroom-tools/ToolsOverlay.jsx';
+import { ToolsPanel } from '../../classroom-tools/ToolsPanel.jsx';
+import { BreakoutManager, BreakoutStatus, breakoutBlocksRecording } from '../../classroom-tools/BreakoutManager.jsx';
+import { useBreakoutAutoClose } from '../../classroom-tools/useBreakoutAutoClose.js';
+import { canSeeParticipant, useBreakoutSubscriptions } from '../../classroom-tools/useBreakoutSubscriptions.js';
+import { EffectsPanel } from '../../classroom-effects/EffectsPanel.jsx';
+import { usePublishedCameraEffects } from '../../classroom-effects/useCameraEffects.js';
+import { isRecordingLive } from '../../services/recordingApi.js';
 import { ClassroomBoard } from './ClassroomBoard.jsx';
 import { ParticipantPanel } from './ParticipantPanel.jsx';
 import { RecordingButton, RecordingIndicator } from './RecordingControls.jsx';
 import { useClassroomRecording } from '../../hooks/useClassroomRecording.js';
 
+const engagementPanels = { effects: 'Hiệu ứng camera', tools: 'Công cụ tương tác', breakout: 'Chia nhóm' };
+
+function BreakoutAudio({ breakout, localIdentity }) {
+  const audio = useTracks([Track.Source.Microphone, Track.Source.ScreenShareAudio, Track.Source.Unknown], { onlySubscribed: true });
+  return <div hidden>{audio.filter(({ publication, participant }) => (
+    !participant.isLocal && publication.kind === Track.Kind.Audio &&
+    canSeeParticipant(breakout, participant.identity, localIdentity)
+  )).map((track) => <AudioTrack key={track.publication.trackSid} trackRef={track} />)}</div>;
+}
+
 export const TeacherClassroomExperience = ({
   joinData,
+  effects,
   onLeave,
   onEnded,
   onDeviceError,
@@ -147,10 +167,16 @@ export const TeacherClassroomExperience = ({
     },
     [scheduleReload, onEnded, joinData.features?.kickBan],
   );
-  const { socket, connected } = useClassroomSocket({
+  const { socket, connected, features, state, clock, broadcast, busy, error, send } = useLiveState({
     scheduleId: joinData.scheduleId,
+    isHost: joinData.isHost,
     onEvent,
   });
+  const breakout = features.breakout ? state?.breakout : null;
+  const recordingActive = recording.busy || recording.roomRecording || isRecordingLive(recording.recording);
+  const breakoutSeconds = useBreakoutAutoClose({ breakout, clock, canClose: connected && features.breakout && joinData.isHost, send });
+  const localIdentity = room.localParticipant?.identity;
+  useBreakoutSubscriptions(room, breakout);
   const tracks = useTracks(
     [
       { source: Track.Source.Camera, withPlaceholder: true },
@@ -158,6 +184,11 @@ export const TeacherClassroomExperience = ({
     ],
     { onlySubscribed: false },
   );
+  const localCamera = tracks.find(({ participant, source }) => participant?.isLocal && source === Track.Source.Camera)?.publication?.track;
+  usePublishedCameraEffects(localCamera, effects);
+  const visibleTracks = breakout
+    ? tracks.filter(({ participant }) => canSeeParticipant(breakout, participant?.identity, localIdentity))
+    : tracks;
 
   useEffect(() => {
     void loadParticipants();
@@ -338,6 +369,17 @@ export const TeacherClassroomExperience = ({
     }
   };
 
+  const showTools = features.tools && joinData.isHost;
+  const showBreakout = features.breakout && joinData.isHost;
+  const panelAvailable = {
+    effects: effects?.enabled,
+    tools: showTools,
+    breakout: showBreakout,
+  };
+  const engagementOpen = Boolean(panelAvailable[sidePanel]);
+  const originalPanelOpen = sidePanel === 'participants' || sidePanel === 'chat';
+  const togglePanel = (panel) => setSidePanel((current) => current === panel ? null : panel);
+
   return (
     <LayoutContextProvider>
       <div
@@ -374,6 +416,7 @@ export const TeacherClassroomExperience = ({
               recording={recording.recording}
               hasPublishedTrack={recording.hasPublishedTrack}
               busy={recording.busy}
+              startDisabledReason={breakout ? breakoutBlocksRecording : undefined}
               onStart={recording.start}
               onStop={recording.stop}
             />
@@ -386,9 +429,11 @@ export const TeacherClassroomExperience = ({
         </header>
         <div className="live-room-content flex min-h-0 flex-1">
           <main className="live-main flex min-w-0 flex-1 flex-col">
+            {features.breakout && breakout && <BreakoutStatus breakout={breakout} seconds={breakoutSeconds} broadcast={broadcast} />}
             <div
               className={`live-meeting-stage${showLesson ? ' live-meeting-stage--presenting' : ''}`}
             >
+              {features.tools && <ToolsOverlay activity={state?.activity} clock={clock} />}
               <div
                 id="live-lesson-workspace"
                 className="live-lesson-focus"
@@ -411,13 +456,13 @@ export const TeacherClassroomExperience = ({
                   <p className="live-camera-heading">Người tham gia</p>
                 )}
                 <ClassroomStage
-                  tracks={tracks}
+                  tracks={visibleTracks}
                   hostIdentity={joinData.hostIdentity}
                   compact={showLesson}
                 />
               </div>
             </div>
-            <RoomAudioRenderer />
+            {breakout ? <BreakoutAudio breakout={breakout} localIdentity={localIdentity} /> : <RoomAudioRenderer />}
             <StartAudio label="Bật âm thanh" />
             <ClassroomWhiteboard open={boardOpen} onClose={closeBoard}>
               <ClassroomBoard
@@ -430,11 +475,19 @@ export const TeacherClassroomExperience = ({
           <div
             id="live-side-panel"
             className="live-side-panel"
-            hidden={!sidePanel}
+            hidden={!originalPanelOpen && !engagementOpen}
           >
-            <ClassroomPanels
-              visible={Boolean(sidePanel)}
-              activeTab={sidePanel || 'participants'}
+            {engagementOpen ? <section className="live-engagement-panel" aria-label={engagementPanels[sidePanel]}>
+              <header><h2>{engagementPanels[sidePanel]}</h2>
+                <button type="button" onClick={closePanel} aria-label="Đóng"><X size={18} aria-hidden="true" /></button>
+              </header>
+              {sidePanel === 'effects' && <EffectsPanel effects={effects} />}
+              {sidePanel === 'tools' && <ToolsPanel state={state} send={send} busy={busy} />}
+              {sidePanel === 'breakout' && <BreakoutManager participants={participants} breakout={breakout} send={send} busy={busy} recording={recordingActive} />}
+              {sidePanel !== 'effects' && error && <p role="alert">{error}</p>}
+            </section> : <ClassroomPanels
+              visible={originalPanelOpen}
+              activeTab={originalPanelOpen ? sidePanel : 'participants'}
               onTabChange={setSidePanel}
               onClose={closePanel}
               participants={
@@ -453,7 +506,7 @@ export const TeacherClassroomExperience = ({
                   onKick={kickParticipant}
                 />
               }
-            />
+            />}
           </div>
         </div>
         <footer className="live-controls" aria-label="Điều khiển lớp học">
@@ -474,6 +527,14 @@ export const TeacherClassroomExperience = ({
               />
             </div>
             <div className="live-meeting-tools" aria-label="Công cụ lớp học">
+              {[
+                ['effects', effects?.enabled, Sparkles, 'Hiệu ứng'],
+                ['tools', showTools, Timer, 'Công cụ tương tác'],
+                ['breakout', showBreakout, Group, 'Chia nhóm'],
+              ].map(([panel, visible, Icon, label]) => visible && <button key={panel} type="button" className="live-tool-button"
+                aria-expanded={sidePanel === panel} aria-controls="live-side-panel" onClick={() => togglePanel(panel)}>
+                <Icon size={18} aria-hidden="true" /> {label}
+              </button>)}
               <button
                 type="button"
                 className="live-tool-button"

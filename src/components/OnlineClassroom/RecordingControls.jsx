@@ -16,7 +16,7 @@ export const RecordingIndicator = ({ recording, roomRecording }) => {
 };
 
 /** Nút Ghi/Dừng: chỉ giáo viên chính (hoặc Admin) khi backend cho phép (canManage). */
-export const RecordingButton = ({ enabled, canManage, recording, hasPublishedTrack, busy, onStart, onStop }) => {
+export const RecordingButton = ({ enabled, canManage, recording, hasPublishedTrack, busy, onStart, onStop, startDisabledReason }) => {
   if (!enabled || !canManage) return null;
   const live = isRecordingLive(recording);
   const starting = recording?.status === 'starting';
@@ -45,13 +45,14 @@ export const RecordingButton = ({ enabled, canManage, recording, hasPublishedTra
         type="button"
         className={`live-recording-toggle${live ? ' is-recording' : ''}`}
         aria-pressed={live}
-        disabled={busy || pending}
-        title={startBlocked ? trackRequiredMessage : title}
+        disabled={busy || pending || (!live && Boolean(startDisabledReason))}
+        title={(!live && startDisabledReason) || (startBlocked ? trackRequiredMessage : title)}
         onClick={handleClick}
       >
         <Icon size={14} aria-hidden="true" fill="currentColor" />
         {label}
       </button>
+      {!live && startDisabledReason && <span className="text-xs text-slate-300" role="status">{startDisabledReason}</span>}
       {starting && !hasPublishedTrack && (
         <span className="text-xs text-slate-300" role="status">Đang chờ mic/camera để bắt đầu ghi…</span>
       )}

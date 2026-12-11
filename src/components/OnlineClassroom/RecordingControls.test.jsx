@@ -126,3 +126,18 @@ it('indicates recording from the API or from the LiveKit room state', () => {
   rerender(<RecordingIndicator recording={null} roomRecording />);
   expect(screen.getByRole('status')).toHaveTextContent('Đang ghi hình');
 });
+
+it('blocks recording start while breakout is open and enables it again on close', () => {
+  const onStart = vi.fn();
+  const reason = 'Không thể ghi hình khi đang chia nhóm';
+  const { rerender } = render(<RecordingButton enabled canManage recording={null} hasPublishedTrack onStart={onStart} startDisabledReason={reason} />);
+  const button = screen.getByRole('button', { name: 'Ghi hình' });
+  expect(button).toBeDisabled();
+  expect(screen.getByRole('status')).toHaveTextContent(reason);
+  fireEvent.click(button);
+  expect(onStart).not.toHaveBeenCalled();
+  rerender(<RecordingButton enabled canManage recording={null} hasPublishedTrack onStart={onStart} />);
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  expect(onStart).toHaveBeenCalledOnce();
+});
