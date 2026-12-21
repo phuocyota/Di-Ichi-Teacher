@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Eraser, Hand, ImagePlus, Maximize, PenLine, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   BOARD_HEIGHT,
@@ -17,15 +17,24 @@ import {
   viewBoxOf,
   zoomView,
 } from './boardImage.js'
+import { isEditable, topStroke } from './drawing/geometry.js'
+import { useStrokeCanvas } from './drawing/useStrokeCanvas.js'
 
 const newId = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`
 const round = (value) => Math.round(value * 10) / 10
-const isEditable = (node) =>
-  node instanceof HTMLElement && (node.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName))
 
-export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
+const BoardItem = memo(function BoardItem({ item }) {
+  if (isBoardImage(item))
+    return <image href={item.src} x={item.x} y={item.y} width={item.width} height={item.height} preserveAspectRatio="xMidYMid meet" />
+  if (!isBoardStroke(item)) return null
+  return <polyline points={item.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={item.color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round" />
+})
+
+export const ClassroomBoard = ({ socket, scheduleId, permissions, isHost }) => {
   const [strokes, setStrokes] = useState([])
-  const [drawing, setDrawing] = useState(null)
+  const draft = useRef(null)
+  const redraw = useStrokeCanvas()
+  const erasing = useRef(null)
   const [view, setView] = useState(INITIAL_VIEW)
   const [tool, setTool] = useState('pen')
   const [notice, setNotice] = useState('')
@@ -46,17 +55,24 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
     if (!socket) return undefined
     const receiveStroke = (event) => event.scheduleId === scheduleId && event.data?.id
       && setStrokes((current) => [...current.filter(item => item.id !== event.data.id), event.data])
+    const receiveErase = (event) => {
+      if (event.scheduleId !== scheduleId || !Array.isArray(event.data?.ids)) return
+      const ids = new Set(event.data.ids)
+      setStrokes(current => current.filter(item => !ids.has(item.id)))
+    }
     const clearBoard = (event) => event.scheduleId === scheduleId && setStrokes([])
     const sendSnapshot = (event) => event.scheduleId === scheduleId && canControl
       && socket.emit('board:snapshot', { scheduleId, data: strokesRef.current })
     const receiveSnapshot = (event) => event.scheduleId === scheduleId && Array.isArray(event.data)
       && setStrokes(event.data)
+    socket.on('board:erase', receiveErase)
     socket.on('board:draw', receiveStroke)
     socket.on('board:clear', clearBoard)
     socket.on('board:snapshot-request', sendSnapshot)
     socket.on('board:snapshot', receiveSnapshot)
     if (socket.classroomReady) socket.emit('board:snapshot-request', { scheduleId })
     return () => {
+      socket.off('board:erase', receiveErase)
       socket.off('board:draw', receiveStroke)
       socket.off('board:clear', clearBoard)
       socket.off('board:snapshot-request', sendSnapshot)
@@ -69,7 +85,18 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
     const result = clientToBoard(event.currentTarget, event.clientX, event.clientY, viewRef.current)
     return { x: round(result.x), y: round(result.y) }
   }
+  const erase = (event) => {
+    if (!isHost || !ready()) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const box = viewBoxOf(viewRef.current)
+    const radius = 8 * Math.max(box.width / (rect.width || 1), box.height / (rect.height || 1))
+    const hit = topStroke(strokesRef.current, point(event), radius)
+    if (!hit) return
+    setStrokes(current => current.filter(item => item.id !== hit.id))
+    socket.emit('board:erase', { scheduleId, data: { ids: [hit.id] } })
+  }
   const start = (event) => {
+    if (event.isPrimary === false) return
     if (activeTool === 'pan' || event.button === 1) {
       event.currentTarget.setPointerCapture?.(event.pointerId)
       const rect = event.currentTarget.getBoundingClientRect()
@@ -81,28 +108,41 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
     }
     if (!canWrite || !ready()) return
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    setDrawing({ id: newId(), color: '#F97316', width: 4, points: [point(event)] })
+    if (activeTool === 'eraser') {
+      erasing.current = event.pointerId
+      return erase(event)
+    }
+    draft.current = { id: newId(), color: '#F97316', width: 4, points: [point(event)] }
+    redraw()
   }
   const move = (event) => {
+    if (event.isPrimary === false) return
     const pan = panning.current
     if (pan) {
       setView(panView(pan.view, (event.clientX - pan.x) * pan.scale, (event.clientY - pan.y) * pan.scale))
       return
     }
-    if (drawing) setDrawing({ ...drawing, points: [...drawing.points, point(event)] })
+    if (erasing.current !== null && erasing.current === event.pointerId) return erase(event)
+    if (draft.current) {
+      draft.current.points.push(point(event))
+      redraw()
+    }
   }
-  const finish = () => {
+  const finish = (event) => {
+    if (event.isPrimary === false) return
+    erasing.current = null
     if (panning.current) {
       panning.current = null
       return
     }
-    if (!drawing) return
-    if (!ready()) { setDrawing(null); return }
+    const drawing = draft.current
+    draft.current = null
+    redraw()
+    if (!drawing || !ready()) return
     if (drawing.points.length > 1) {
       setStrokes((current) => [...current, drawing])
       socket?.emit('board:draw', { scheduleId, data: drawing })
     }
-    setDrawing(null)
   }
   const clear = () => {
     if (!canControl || !ready()) return
@@ -162,6 +202,7 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
   }, [insertImage])
 
   const box = viewBoxOf(view)
+  const drawing = draft.current
   const items = drawing ? [...strokes, drawing] : strokes
   const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-orange-500 text-white' : 'bg-slate-100'}`
   return (
@@ -172,6 +213,11 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
           {canWrite && (
             <button type="button" aria-pressed={activeTool === 'pen'} onClick={() => setTool('pen')} className={toolClass(activeTool === 'pen')}>
               <PenLine className="h-4 w-4" aria-hidden="true" /> Bút
+            </button>
+          )}
+          {isHost && canWrite && (
+            <button type="button" aria-pressed={activeTool === 'eraser'} onClick={() => setTool('eraser')} className={toolClass(activeTool === 'eraser')}>
+              <Eraser className="h-4 w-4" aria-hidden="true" /> Tẩy nét
             </button>
           )}
           <button type="button" aria-pressed={activeTool === 'pan'} onClick={() => setTool('pan')} className={toolClass(activeTool === 'pan')}>
@@ -229,12 +275,7 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions }) => {
         </defs>
         <rect x="0" y="0" width={BOARD_WIDTH} height={BOARD_HEIGHT} fill="#fafbfc" />
         <rect x="0" y="0" width={BOARD_WIDTH} height={BOARD_HEIGHT} fill={`url(#board-dots-${scheduleId})`} />
-        {items.map((item) => {
-          if (isBoardImage(item))
-            return <image key={item.id} href={item.src} x={item.x} y={item.y} width={item.width} height={item.height} preserveAspectRatio="xMidYMid meet" />
-          if (!isBoardStroke(item)) return null
-          return <polyline key={item.id} points={item.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={item.color} strokeWidth={item.width} strokeLinecap="round" strokeLinejoin="round" />
-        })}
+        {items.map(item => <BoardItem key={item.id} item={item} count={item.points?.length} />)}
       </svg>
       <p className="mt-2 text-center text-xs font-bold text-slate-500" role="status">
         {notice || (canWrite ? 'Dán ảnh bằng Ctrl/⌘ + V. Ctrl/⌘ + cuộn để phóng to, thu nhỏ.' : 'Ctrl/⌘ + cuộn để phóng to, thu nhỏ; dùng "Kéo bảng" để di chuyển.')}

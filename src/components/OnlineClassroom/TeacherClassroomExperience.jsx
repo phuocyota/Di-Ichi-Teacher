@@ -457,6 +457,10 @@ export const TeacherClassroomExperience = ({
                 )}
                 <ClassroomStage
                   tracks={visibleTracks}
+                  socket={socket}
+                  scheduleId={joinData.scheduleId}
+                  isHost={joinData.isHost}
+                  canWrite={joinData.permissions?.canWriteBoard}
                   hostIdentity={joinData.hostIdentity}
                   compact={showLesson}
                 />
@@ -468,6 +472,7 @@ export const TeacherClassroomExperience = ({
               <ClassroomBoard
                 socket={socket}
                 scheduleId={joinData.scheduleId}
+                isHost={joinData.isHost}
                 permissions={joinData.permissions}
               />
             </ClassroomWhiteboard>

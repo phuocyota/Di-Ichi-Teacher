@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FocusLayout,
   ParticipantTile,
   useSpeakingParticipants,
 } from '@livekit/components-react';
 import { Track } from 'livekit-client';
+import { ShareAnnotations } from './drawing/ShareAnnotations.jsx';
 
-export function ClassroomStage({ tracks, hostIdentity, compact = false }) {
+export function ClassroomStage({ tracks, hostIdentity, compact = false, socket, scheduleId, isHost, canWrite }) {
   const speakers = useSpeakingParticipants();
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 767px)').matches ?? false,
@@ -24,6 +25,16 @@ export function ClassroomStage({ tracks, hostIdentity, compact = false }) {
     (track) =>
       track.source === Track.Source.ScreenShare && track.publication?.track,
   );
+  const sid = share?.publication?.trackSid;
+  const previousSid = useRef();
+  useEffect(() => {
+    const previous = previousSid.current;
+    previousSid.current = sid;
+    if (previous && previous !== sid && isHost && socket?.connected && socket.classroomReady) {
+      socket.emit('annotation:clear', { scheduleId, data: { surface: `share:${previous}` } });
+    }
+  }, [sid, socket, scheduleId, isHost]);
+
   const cameras = tracks.filter(
     (track) => track.source === Track.Source.Camera,
   );
@@ -91,21 +102,31 @@ export function ClassroomStage({ tracks, hostIdentity, compact = false }) {
     </div>
   );
 
-  if (compact)
-    return <div className="live-stage live-stage--compact">{filmstrip}</div>;
   return (
     <div
-      className={`live-stage live-stage--zoom${thumbnails.length ? '' : ' live-stage--single'}`}
+      className={compact ? 'live-stage live-stage--compact' : `live-stage live-stage--zoom${thumbnails.length ? '' : ' live-stage--single'}`}
     >
-      {thumbnails.length > 0 && filmstrip}
-      {focus ? (
+      {(compact || thumbnails.length > 0) && filmstrip}
+      {focus && (!compact || sid) ? (
         <div
+          style={compact ? { display: 'none' } : undefined}
           className={`live-spotlight${share ? ' live-spotlight--share' : ' live-spotlight--camera'}`}
           aria-label={share ? 'Màn hình đang chia sẻ' : 'Video chính'}
         >
-          <FocusLayout trackRef={focus} />
+          {!compact && <FocusLayout trackRef={focus} />}
+          {sid && (
+            <ShareAnnotations
+              key={sid}
+              surface={`share:${sid}`}
+              socket={socket}
+              scheduleId={scheduleId}
+              isHost={isHost}
+              canWrite={canWrite}
+              hidden={compact}
+            />
+          )}
         </div>
-      ) : (
+      ) : !compact && (
         <div className="live-stage-empty">
           <span aria-hidden="true">◉</span>
           <h2>Phòng học đã sẵn sàng</h2>
