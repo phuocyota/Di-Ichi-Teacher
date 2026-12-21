@@ -10,7 +10,7 @@ import { TeacherClassroomExperience } from '../../components/OnlineClassroom/Tea
 import { getAuthSession } from '../../services/authSession.js';
 import { hasCameraEffects, useCameraEffects } from '../../classroom-effects/useCameraEffects.js';
 
-const roomOptions = { adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: VideoPresets.h720.resolution }, publishDefaults: { simulcast: true, screenShareEncoding: { maxBitrate: 3000000, maxFramerate: 15 } } };
+const roomOptions = { adaptiveStream: { pauseVideoInBackground: false }, dynacast: true, videoCaptureDefaults: { resolution: VideoPresets.h720.resolution }, publishDefaults: { simulcast: true, screenShareEncoding: { maxBitrate: 3000000, maxFramerate: 15 } } };
 export const TeacherClassroomPage = () => {
   const { scheduleId } = useParams();
   const [mediaError, setMediaError] = useState('');

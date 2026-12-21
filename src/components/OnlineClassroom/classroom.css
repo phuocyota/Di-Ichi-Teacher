@@ -434,3 +434,54 @@
   position: absolute; bottom: 8px; right: 8px; padding: 6px 10px;
   border-radius: 6px; color: white; background: #172033ed; font-size: 13px;
 }
+
+/* Shared by the document PiP portal and the in-room fallback. */
+.student-cameras {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box;
+  color-scheme: dark; color: #f8fafc; background: #0f172a; font: 13px/1.4 system-ui, sans-serif;
+}
+.student-cameras--pip { position: fixed; inset: 0; overflow: auto; }
+.student-cameras--floating {
+  position: fixed; z-index: 15; width: 336px; height: 456px; min-width: min(270px, 100vw);
+  min-height: min(220px, 100dvh); max-width: 100vw; max-height: 100dvh;
+  resize: both; overflow: auto; border: 1px solid #475569; border-radius: 14px; box-shadow: 0 10px 32px #0006;
+}
+.student-cameras--floating[data-collapsed="true"] { min-height: 0; height: auto !important; resize: none; }
+.student-cameras header, .student-cameras header > div, .student-camera-nav, .live-share-guide > div {
+  display: flex; align-items: center; gap: 6px;
+}
+.student-cameras header { justify-content: space-between; font-weight: 600; }
+.student-cameras header > div { flex: 1; cursor: move; touch-action: none; user-select: none; }
+.student-cameras button, .live-focus-toggle, .live-share-guide button {
+  display: inline-flex; align-items: center; justify-content: center; padding: 5px 8px; min-width: 28px;
+  min-height: 28px; border-radius: 7px; background: #334155; color: white; cursor: pointer;
+}
+.student-cameras button:hover, .live-focus-toggle:hover, .live-share-guide button:hover { background: #475569; }
+.student-cameras button:disabled, .live-share-guide button:disabled { opacity: .45; cursor: default; }
+.student-camera-grid { display: grid; flex: 1; min-height: 90px; gap: 5px; grid-auto-rows: minmax(0, 1fr); }
+.student-camera-grid > p { grid-column: 1 / -1; place-self: center; color: #cbd5e1; }
+.student-camera-tile { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: #1e293b; color: #cbd5e1; }
+.student-camera-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.student-camera-tile strong { position: absolute; bottom: 4px; left: 4px; max-width: calc(100% - 8px); padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: white; background: #020617bf; border-radius: 5px; }
+.student-camera-tile svg { position: absolute; top: 5px; right: 5px; padding: 3px; border-radius: 50%; color: #431407; background: #fbbf24; }
+.student-camera-nav { flex-wrap: wrap; justify-content: center; font-size: 12px; }
+.student-camera-nav button[aria-label] { font-size: 20px; line-height: 1; }
+.live-focus-toggle { position: absolute; top: 10px; right: 10px; z-index: 3; font-size: 13px; background: #172033ed; }
+.live-classroom--focus > .live-header { display: none; }
+.live-classroom--focus .live-meeting-stage { padding: 0; }
+.live-classroom--focus > .live-controls {
+  position: fixed; inset: auto 0 0; z-index: 20; transition: transform .2s ease 2s;
+  transform: translateY(calc(100% - 10px)); border-top: 2px solid #fb923c;
+}
+.live-classroom--focus > .live-controls:is(:hover, :has(:focus-visible)) { transform: none; transition-delay: 0s; }
+.live-classroom .live-toolbar-actions { justify-content: safe center; overflow-x: auto; scrollbar-width: thin; }
+.live-share-guide { margin: auto; width: min(500px, 94vw); padding: 24px; border-radius: 16px; background: #172033; color: white; line-height: 1.6; font-size: 14px; }
+.live-share-guide::backdrop { background: #020617aa; }
+.live-share-guide h2 { font-size: 20px; font-weight: 700; }
+.live-share-guide p { margin: 14px 0; color: #cbd5e1; }
+.live-share-guide > div { margin-top: 20px; flex-wrap: wrap; justify-content: flex-end; }
+.live-share-guide button:last-child { background: #c2410c; }
+.live-classroom .live-side-panel { z-index: 30; }
+@media (hover: none) {
+  .live-classroom--focus > .live-controls { transform: none; }
+}

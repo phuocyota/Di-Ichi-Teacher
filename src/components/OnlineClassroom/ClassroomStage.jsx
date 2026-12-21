@@ -7,7 +7,7 @@ import {
 import { Track } from 'livekit-client';
 import { ShareAnnotations } from './drawing/ShareAnnotations.jsx';
 
-export function ClassroomStage({ tracks, hostIdentity, compact = false, socket, scheduleId, isHost, canWrite }) {
+export function ClassroomStage({ tracks, hostIdentity, compact = false, socket, scheduleId, isHost, canWrite, presentationFocus }) {
   const speakers = useSpeakingParticipants();
   const [mobile, setMobile] = useState(
     () => window.matchMedia?.('(max-width: 767px)').matches ?? false,
@@ -48,7 +48,7 @@ export function ClassroomStage({ tracks, hostIdentity, compact = false, socket, 
   );
   const focus = share || speaker || host || cameras[0];
   const thumbnails =
-    compact || share ? cameras : cameras.filter((track) => track !== focus);
+    presentationFocus?.focused ? [] : compact || share ? cameras : cameras.filter((track) => track !== focus);
   const pageSize = mobile ? 3 : 5;
   const pages = Math.max(1, Math.ceil(thumbnails.length / pageSize));
   const current = Math.min(page, pages - 1);
@@ -114,6 +114,12 @@ export function ClassroomStage({ tracks, hostIdentity, compact = false, socket, 
           aria-label={share ? 'Màn hình đang chia sẻ' : 'Video chính'}
         >
           {!compact && <FocusLayout trackRef={focus} />}
+          {sid && !compact && presentationFocus && (
+            <button type="button" className="live-focus-toggle" aria-pressed={presentationFocus.focused}
+              onClick={presentationFocus.toggle}>
+              {presentationFocus.focused ? 'Thoát tập trung' : 'Toàn màn hình (tập trung)'}
+            </button>
+          )}
           {sid && (
             <ShareAnnotations
               key={sid}

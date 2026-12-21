@@ -30,7 +30,7 @@ it('passes selected devices and stable room options; unmounts the room on classr
   await screen.findByTestId('live-room');
   expect(mock.roomProps.audio).toEqual({ deviceId: 'mic-1' });
   expect(mock.roomProps.video).toEqual({ deviceId: 'cam-1' });
-  expect(mock.roomProps.options).toMatchObject({ adaptiveStream: true, dynacast: true, publishDefaults: { simulcast: true } });
+  expect(mock.roomProps.options).toMatchObject({ adaptiveStream: { pauseVideoInBackground: false }, dynacast: true, publishDefaults: { simulcast: true } });
   fireEvent.click(screen.getByText('Remote end'));
   await screen.findByText('Buổi học đã kết thúc');
   expect(screen.queryByTestId('live-room')).toBeNull();

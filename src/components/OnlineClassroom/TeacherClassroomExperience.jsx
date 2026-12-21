@@ -1,12 +1,15 @@
 import { ClassroomWhiteboard } from './ClassroomWhiteboard.jsx';
 import { ClassroomLesson } from './ClassroomLesson.jsx';
 import './classroom.css';
-import { BookOpen, PenLine, Radio, Users, MessageSquare, Sparkles, Timer, Group, X } from 'lucide-react';
+import { BookOpen, PenLine, Radio, Users, MessageSquare, Sparkles, Timer, Group, X, Video } from 'lucide-react';
 import { EndSessionDialog } from './EndSessionDialog.jsx';
+import { StudentCameraWindow } from './StudentCameraWindow.jsx';
+import { ShareGuide } from './ShareGuide.jsx';
+import { usePresentationFocus, useStudentCameras } from './useStudentCameras.js';
 import { ClassroomStage } from './ClassroomStage.jsx';
 import { ClassroomPanels } from './ClassroomPanels.jsx';
 import { ConnectionBanner } from './ConnectionBanner.jsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioTrack,
   ControlBar,
@@ -39,6 +42,11 @@ import { ClassroomBoard } from './ClassroomBoard.jsx';
 import { ParticipantPanel } from './ParticipantPanel.jsx';
 import { RecordingButton, RecordingIndicator } from './RecordingControls.jsx';
 import { useClassroomRecording } from '../../hooks/useClassroomRecording.js';
+
+const stageSources = [
+  { source: Track.Source.Camera, withPlaceholder: true },
+  { source: Track.Source.ScreenShare, withPlaceholder: false },
+];
 
 const engagementPanels = { effects: 'Hiệu ứng camera', tools: 'Công cụ tương tác', breakout: 'Chia nhóm' };
 
@@ -176,19 +184,19 @@ export const TeacherClassroomExperience = ({
   const recordingActive = recording.busy || recording.roomRecording || isRecordingLive(recording.recording);
   const breakoutSeconds = useBreakoutAutoClose({ breakout, clock, canClose: connected && features.breakout && joinData.isHost, send });
   const localIdentity = room.localParticipant?.identity;
-  useBreakoutSubscriptions(room, breakout);
-  const tracks = useTracks(
-    [
-      { source: Track.Source.Camera, withPlaceholder: true },
-      { source: Track.Source.ScreenShare, withPlaceholder: false },
-    ],
-    { onlySubscribed: false },
-  );
+  const tracks = useTracks(stageSources, { onlySubscribed: false });
   const localCamera = tracks.find(({ participant, source }) => participant?.isLocal && source === Track.Source.Camera)?.publication?.track;
   usePublishedCameraEffects(localCamera, effects);
-  const visibleTracks = breakout
+  const visibleTracks = useMemo(() => breakout
     ? tracks.filter(({ participant }) => canSeeParticipant(breakout, participant?.identity, localIdentity))
-    : tracks;
+    : tracks, [tracks, breakout, localIdentity]);
+  const camera = useStudentCameras(visibleTracks, participants, joinData.hostIdentity);
+  useBreakoutSubscriptions(room, breakout, camera.cameraPage);
+  const sharing = visibleTracks.some(track => track.source === Track.Source.ScreenShare && track.publication?.track);
+  const focus = usePresentationFocus(sharing, camera);
+  const stageTracks = camera.target ? visibleTracks.filter(({ source, participant }) =>
+    source !== Track.Source.Camera || participant.isLocal || (!sharing && camera.cameraPage.has(participant.identity))
+  ) : visibleTracks;
 
   useEffect(() => {
     void loadParticipants();
@@ -383,7 +391,7 @@ export const TeacherClassroomExperience = ({
   return (
     <LayoutContextProvider>
       <div
-        className="live-classroom flex flex-col bg-slate-950 text-white"
+        className={`live-classroom flex flex-col bg-slate-950 text-white${focus.focused ? ' live-classroom--focus' : ''}`}
         data-lk-theme="default"
       >
         <ConnectionBanner />
@@ -456,7 +464,8 @@ export const TeacherClassroomExperience = ({
                   <p className="live-camera-heading">Người tham gia</p>
                 )}
                 <ClassroomStage
-                  tracks={visibleTracks}
+                  tracks={stageTracks}
+                  presentationFocus={focus}
                   socket={socket}
                   scheduleId={joinData.scheduleId}
                   isHost={joinData.isHost}
@@ -514,9 +523,10 @@ export const TeacherClassroomExperience = ({
             />}
           </div>
         </div>
+        <StudentCameraWindow camera={camera} raisedHands={raisedHands} />
         <footer className="live-controls" aria-label="Điều khiển lớp học">
           <div className="live-toolbar-actions">
-            <div className="live-media-controls">
+            <ShareGuide camera={camera}>
               {' '}
               <ControlBar
                 variation="verbose"
@@ -530,8 +540,12 @@ export const TeacherClassroomExperience = ({
                 }}
                 onDeviceError={({ error }) => onDeviceError(error.message)}
               />
-            </div>
+            </ShareGuide>
             <div className="live-meeting-tools" aria-label="Công cụ lớp học">
+              <button type="button" className="live-tool-button" aria-pressed={Boolean(camera.target)}
+                onClick={() => camera.target ? camera.close() : camera.open(focus.focused)}>
+                <Video size={18} aria-hidden="true" /> Camera học sinh
+              </button>
               {[
                 ['effects', effects?.enabled, Sparkles, 'Hiệu ứng'],
                 ['tools', showTools, Timer, 'Công cụ tương tác'],
