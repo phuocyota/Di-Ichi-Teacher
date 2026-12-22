@@ -8,6 +8,9 @@ import '@livekit/components-styles'
 import App from './App.jsx'
 import i18n from './i18n/i18n.js'
 import { I18nDomTranslator } from './i18n/I18nDomTranslator.jsx'
+import { consumeSsoHandoff } from './services/ssoHandoff.js'
+
+consumeSsoHandoff()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
