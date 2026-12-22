@@ -186,7 +186,7 @@ export function PortalProvider({ children }) {
         )}
         {notice && <div className="portal-notice">{notice}</div>}
       </div>
-      {data
+      {data && LAYOUT_SECTIONS.every((section) => Array.isArray(data[section]))
         ? children
         : !error && (
             <p className="portal-loading" role="status">
