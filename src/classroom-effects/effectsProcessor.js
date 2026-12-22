@@ -112,7 +112,7 @@ function processCamera(video, output, read, notify) {
     }
     if (!segmenter) return;
     segmenter.segmentForVideo(frame.canvas, timestamp, ({ confidenceMasks }) => {
-      const person = confidenceMasks?.[1];
+      const person = confidenceMasks?.[0];
       if (!person) throw new Error('Person mask unavailable');
       if (maskCanvas.canvas.width !== person.width || maskCanvas.canvas.height !== person.height) {
         maskCanvas.canvas.width = person.width;

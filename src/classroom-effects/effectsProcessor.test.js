@@ -51,7 +51,7 @@ it('uses raw frames until a feature is enabled, then loads only its local model 
   const notify = vi.fn();
   const close = vi.fn();
   const segmentForVideo = vi.fn((_frame, _timestamp, result) => result({
-    confidenceMasks: [null, { width: 1, height: 1, getAsFloat32Array: () => [0.8] }],
+    confidenceMasks: [{ width: 1, height: 1, getAsFloat32Array: () => [0.8] }],
   }));
   sdk.segmenter.mockResolvedValue({ close, segmentForVideo });
   let settings = defaultEffects;
@@ -71,9 +71,10 @@ it('uses raw frames until a feature is enabled, then loads only its local model 
   }));
   frame(99);
   expect(segmentForVideo).toHaveBeenCalledOnce();
+  expect(notify).not.toHaveBeenCalled();
   expect(context.putImageData.mock.calls[0][0].data[3]).toBe(255);
   expect(sdk.landmarker).not.toHaveBeenCalled();
-  expect(notify).not.toHaveBeenCalled();
+  expect(context.drawImage).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), 0, 0);
 
   await processor.destroy();
   expect(video.cancelVideoFrameCallback).toHaveBeenCalledWith(1);
