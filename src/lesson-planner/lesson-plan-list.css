@@ -81,7 +81,7 @@
 .lpl-primary {
   display: inline-flex;
   background: var(--color-brand);
-  color: var(--color-brand-navy);
+  color: #fff;
   border-radius: 9px;
   padding: 12px 18px;
   font-weight: 650;
@@ -226,7 +226,7 @@
 }
 .lpl-draft {
   background: #fff4dd;
-  color: #874b00;
+  color: #b93600;
 }
 .lpl-ready {
   background: #e8f6ee;

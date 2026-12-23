@@ -204,7 +204,7 @@ export const ClassroomBoard = ({ socket, scheduleId, permissions, isHost }) => {
   const box = viewBoxOf(view)
   const drawing = draft.current
   const items = drawing ? [...strokes, drawing] : strokes
-  const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-brand text-brand-navy enabled:hover:bg-brand-hover' : 'bg-slate-100'}`
+  const toolClass = (active) => `flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-black ${active ? 'bg-brand text-white enabled:hover:bg-brand-hover' : 'bg-slate-100'}`
   return (
     <section ref={sectionRef} className="border-t border-white/10 bg-white p-3 text-slate-900">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">

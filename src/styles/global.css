@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme static {
-  --color-brand: #fac800;
-  --color-brand-hover: #edb200;
+  --color-brand: #f54900;
+  --color-brand-hover: #d63f00;
   --color-brand-navy: #07142b;
-  --color-brand-ink: #874b00;
-  --color-brand-soft: #fefce8;
-  --color-brand-selected: #fef9c2;
-  --color-brand-border: #ffe02a;
-  --color-brand-focus: rgb(237 178 0 / 45%);
+  --color-brand-ink: #b93600;
+  --color-brand-soft: #fff7ed;
+  --color-brand-selected: #ffedd5;
+  --color-brand-border: #fed7aa;
+  --color-brand-focus: rgb(255 105 0 / 35%);
 }
 
 @layer base {

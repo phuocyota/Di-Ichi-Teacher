@@ -84,7 +84,7 @@ export const OnlineClassesPage = () => {
               <p className="flex gap-2"><Clock3 size={18} />{formatTime(item.startAt, item.endAt)}</p>
               <p className="flex gap-2"><GraduationCap size={18} />{item.physicalRoom || 'Phòng trực tuyến'}</p>
             </div>
-            <button type="button" disabled={Boolean(item.sessionError) || (item.onlineSession ? !(item.onlineSession.me?.canStart || item.onlineSession.me?.canJoin) : !item.canStart) || Boolean(starting)} onClick={() => start(item)} className="mt-5 w-full rounded-2xl bg-brand text-brand-navy enabled:hover:bg-brand-hover px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">
+            <button type="button" disabled={Boolean(item.sessionError) || (item.onlineSession ? !(item.onlineSession.me?.canStart || item.onlineSession.me?.canJoin) : !item.canStart) || Boolean(starting)} onClick={() => start(item)} className="mt-5 w-full rounded-2xl bg-brand text-white enabled:hover:bg-brand-hover px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">
               {item.sessionError || (item.onlineSession?.features?.lifecycle && item.onlineSession.session?.status === 'ended' ? 'Đã kết thúc' : item.onlineSession && !item.onlineSession.me?.canStart && !item.onlineSession.me?.canJoin ? item.onlineSession.me?.joinReason : null) || (starting === item.scheduleId ? 'Đang mở lớp...' : (item.onlineSession?.session?.status === 'active' || item.meetingStarted) ? 'Vào lại lớp' : (item.onlineSession?.me?.canStart ?? item.canStart) ? 'Bắt đầu lớp' : item.startReason || 'Chưa thể bắt đầu')}
             </button>
           </Card>

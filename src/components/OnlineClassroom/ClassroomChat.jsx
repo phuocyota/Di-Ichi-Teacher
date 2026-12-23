@@ -24,7 +24,7 @@ export function ClassroomChat() {
     </ol>
     <form onSubmit={submit} className="flex gap-2">
       <input aria-label="Tin nhắn" placeholder="Nhắn tin cho lớp…" autoComplete="off" maxLength={500} value={message} onChange={event => setMessage(event.target.value)} className="min-w-0 flex-1 rounded-lg bg-slate-800 p-2 text-white" />
-      <button type="submit" disabled={isSending || !message.trim() || message.trim().length > 500} className="rounded-lg bg-brand text-brand-navy enabled:hover:bg-brand-hover disabled:bg-slate-200 disabled:text-slate-700 p-2">Gửi</button>
+      <button type="submit" disabled={isSending || !message.trim() || message.trim().length > 500} className="rounded-lg bg-brand text-white enabled:hover:bg-brand-hover disabled:bg-slate-200 disabled:text-slate-700 p-2">Gửi</button>
     </form>
     {error && <p role="alert" className="live-chat-error">{error}</p>}
   </section>;

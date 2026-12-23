@@ -151,7 +151,7 @@ export const ClassroomRecordingsPage = () => {
               </div>
             ) : (
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" disabled={!item.canPlay || Boolean(busy)} onClick={() => play(item)} className="inline-flex items-center gap-1.5 rounded-xl bg-brand text-brand-navy enabled:hover:bg-brand-hover px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">
+                <button type="button" disabled={!item.canPlay || Boolean(busy)} onClick={() => play(item)} className="inline-flex items-center gap-1.5 rounded-xl bg-brand text-white enabled:hover:bg-brand-hover px-3 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">
                   <Play size={16} aria-hidden="true" />Xem
                 </button>
                 <button type="button" disabled={!item.canPlay || Boolean(busy)} onClick={() => download(item)} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white enabled:hover:bg-brand-soft px-3 py-2 text-sm font-semibold text-brand-ink disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">

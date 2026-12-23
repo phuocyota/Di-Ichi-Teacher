@@ -454,7 +454,7 @@
 }
 .lesson-planner .lp-primary {
   background: var(--color-brand);
-  color: var(--color-brand-navy);
+  color: #fff;
   border-color: var(--color-brand);
   font-weight: 650;
 }

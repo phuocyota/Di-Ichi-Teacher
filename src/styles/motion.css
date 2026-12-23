@@ -38,7 +38,7 @@
   @media (hover: hover) {
     :is(.portal-card:has(> .portal-shortcut), .portal-card:has(> .view-class), .ll-card):hover {
       translate: 0 -3px;
-      border-color: #ffe02a;
+      border-color: #fdba74;
       box-shadow: 0 2px 4px rgb(7 20 43 / .04), 0 14px 32px rgb(7 20 43 / .1);
     }
   }
@@ -49,7 +49,7 @@
   }
   .teacher-shell button:not(:disabled, .fixed, .absolute, .teacher-backdrop, .fc *, .lesson-planner *, [class*="live-"] *):active { scale: .97; }
   .portal button.primary:hover:not(:disabled),
-  button.bg-brand:hover:not(:disabled) { box-shadow: 0 6px 16px rgb(250 200 0 / .32); }
+  button.bg-brand:hover:not(:disabled) { box-shadow: 0 6px 16px rgb(245 73 0 / .3); }
   :is(button, a) > :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-refresh-cw) {
     transition: translate var(--fx-base) var(--fx-ease), rotate var(--fx-slow) var(--fx-ease);
   }
@@ -75,7 +75,7 @@
     height: 3px;
     margin: 12px auto 0;
     border-radius: 3px;
-    background: linear-gradient(90deg, #e2e8f0 35%, #fac800 50%, #e2e8f0 65%) 0 0 / 200% 100%;
+    background: linear-gradient(90deg, #e2e8f0 35%, #f54900 50%, #e2e8f0 65%) 0 0 / 200% 100%;
     animation: fx-loading 1.3s linear infinite;
   }
   .portal-notice { animation: fx-pop var(--fx-slow) var(--fx-ease) backwards; }

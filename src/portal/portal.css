@@ -322,7 +322,7 @@
 }
 .portal button.primary {
   background: var(--teacher-primary);
-  color: var(--color-brand-navy);
+  color: #fff;
   border-color: var(--teacher-primary);
 }
 .portal button.primary:hover:not(:disabled) {
@@ -711,7 +711,7 @@
   font-weight: 500;
   white-space: normal;
 }
-.portal .roster-list button:is(:hover, :focus-visible) { background: #fefce8; }
+.portal .roster-list button:is(:hover, :focus-visible) { background: #fff7ed; }
 .roster-list button span:first-child { color: #475569; }
 .roster-list button span:last-child { color: var(--color-brand-ink); font-size: 13px; }
 .roster-list button span:last-child::after { content: " →"; }
