@@ -5,15 +5,15 @@
   flex-wrap: wrap;
 }
 .lpl-create-actions > a:not(.lpl-primary) {
-  color: #6c89af;
+  color: var(--color-brand-ink);
   font-size: 12px;
   padding: 10px 12px;
-  border: 1px solid #dce6f5;
+  border: 1px solid var(--teacher-control);
   border-radius: 9px;
-  background: #fff;
+  background: white;
 }
 .lesson-plan-list {
-  color: #2e3f59;
+  color: var(--color-brand-navy);
   font-size: 14px;
 }
 .lesson-plan-list * {
@@ -30,13 +30,28 @@
   border-radius: 8px;
   background: #fff;
 }
+.lpl-header > a {
+  color: var(--color-brand-ink);
+}
+.lesson-plan-list :is(.lpl-header, .lpl-filters) button {
+  color: var(--color-brand-ink);
+  background: white;
+  border-color: var(--teacher-control);
+}
+.lesson-plan-list button:enabled:hover {
+  background: var(--color-brand-selected);
+}
+.lesson-plan-list .lpl-danger:enabled:hover {
+  background: #fff1f2;
+}
 .lesson-plan-list button:disabled {
-  opacity: 0.5;
+  color: #475467;
+  background: #f1f5f9;
   cursor: wait;
 }
 .lesson-plan-list a:focus-visible,
 .lesson-plan-list button:focus-visible {
-  outline: 3px solid #9ab9f2;
+  outline: 3px solid var(--color-brand-hover);
   outline-offset: 3px;
 }
 .lpl-header {
@@ -47,7 +62,7 @@
   margin-bottom: 24px;
 }
 .lpl-eyebrow {
-  color: #4476c9;
+  color: var(--color-brand-ink);
   font-size: 10px;
   letter-spacing: 1.8px;
   font-weight: 700;
@@ -55,22 +70,29 @@
 }
 .lpl-header h1 {
   font-size: 28px;
-  font-weight: 750;
+  font-weight: 650;
   letter-spacing: -0.7px;
   margin-bottom: 9px;
 }
 .lpl-header > div > p:last-child {
   font-size: 13px;
-  color: #8997ab;
+  color: #526078;
 }
 .lpl-primary {
   display: inline-flex;
-  background: #285fd5;
-  color: #fff;
+  background: var(--color-brand);
+  color: var(--color-brand-navy);
   border-radius: 9px;
   padding: 12px 18px;
   font-weight: 650;
   white-space: nowrap;
+}
+.lpl-primary:hover {
+  background: var(--color-brand-hover);
+}
+.lpl-create-actions > a:not(.lpl-primary):hover,
+.lpl-row-actions a:hover {
+  background: var(--color-brand-selected);
 }
 .lpl-stats {
   display: grid;
@@ -80,20 +102,21 @@
 }
 .lpl-stats > div {
   background: #fff;
-  border: 1px solid #e0e7f1;
-  border-radius: 13px;
+  border: 1px solid var(--teacher-border);
+  border-radius: var(--teacher-radius);
+  box-shadow: var(--teacher-shadow);
   padding: 20px;
 }
 .lpl-stats span {
   display: block;
-  color: #8393a9;
+  color: #526078;
   font-size: 12px;
   margin-bottom: 9px;
 }
 .lpl-stats strong {
   font-size: 28px;
   font-weight: 700;
-  color: #3a5d8d;
+  color: var(--color-brand-navy);
 }
 .lpl-filters {
   display: flex;
@@ -101,8 +124,9 @@
   align-items: end;
   gap: 12px;
   background: #fff;
-  border: 1px solid #e0e7f1;
-  border-radius: 13px;
+  border: 1px solid var(--teacher-border);
+  border-radius: var(--teacher-radius);
+  box-shadow: var(--teacher-shadow);
   padding: 18px;
 }
 .lpl-filters label {
@@ -123,7 +147,7 @@
   width: 100%;
   font: inherit;
   background: #fff;
-  border: 1px solid #dce4f0;
+  border: 1px solid var(--teacher-control);
   border-radius: 8px;
   padding: 10px 12px;
   color: #405574;
@@ -131,14 +155,15 @@
 .lpl-result-heading {
   display: flex;
   justify-content: space-between;
-  color: #93a0b3;
+  color: #526078;
   font-size: 12px;
   padding: 20px 2px 12px;
 }
 .lpl-table-wrap {
   background: #fff;
   border: 1px solid #dfe7f2;
-  border-radius: 13px;
+  border-radius: var(--teacher-radius);
+  box-shadow: var(--teacher-shadow);
   overflow: auto;
 }
 .lpl-table-wrap table {
@@ -148,8 +173,8 @@
   min-width: 780px;
 }
 .lpl-table-wrap th {
-  background: #f9fbfe;
-  color: #8292a9;
+  background: #f8fafc;
+  color: #526078;
   font-size: 11px;
   font-weight: 650;
   padding: 15px 18px;
@@ -166,14 +191,14 @@
   border-bottom: 0;
 }
 .lpl-table-wrap tbody tr:hover {
-  background: #fafcff;
+  background: var(--color-brand-soft);
 }
 .lpl-table-wrap td:first-child {
   min-width: 210px;
   max-width: 350px;
 }
 .lpl-title {
-  color: #385b8b;
+  color: var(--color-brand-ink);
   font-size: 14px !important;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -183,13 +208,13 @@
 }
 .lpl-table-wrap small {
   display: block;
-  color: #98a5b8;
+  color: #526078;
   font-size: 10px;
   margin-top: 7px;
 }
 .lpl-table-wrap time {
   white-space: nowrap;
-  color: #8999b1;
+  color: #526078;
   font-size: 11px;
 }
 .lpl-badge {
@@ -201,11 +226,11 @@
 }
 .lpl-draft {
   background: #fff4dd;
-  color: #a47729;
+  color: #874b00;
 }
 .lpl-ready {
   background: #e8f6ee;
-  color: #39815d;
+  color: #166534;
 }
 .lpl-row-actions {
   display: flex;
@@ -215,9 +240,9 @@
 }
 .lpl-row-actions a {
   padding: 8px 11px;
-  border: 1px solid #d9e5f7;
-  background: #f5f8ff;
-  color: #4874b8;
+  border: 1px solid var(--teacher-control);
+  background: white;
+  color: var(--color-brand-ink);
   border-radius: 7px;
   font-size: 11px;
 }
@@ -231,7 +256,7 @@
   color: #bc5261;
 }
 .lpl-muted {
-  color: #a1adbf;
+  color: #526078;
   font-size: 11px;
 }
 .lpl-empty {
@@ -240,16 +265,16 @@
   background: #fff;
   border: 1px dashed #d4dfed;
   border-radius: 14px;
-  color: #90a0b7;
+  color: #526078;
 }
 .lpl-empty > span {
   font-size: 35px;
-  color: #b0c3e0;
+  color: var(--color-brand-ink);
 }
 .lpl-empty h2 {
   font-size: 18px;
   font-weight: 650;
-  color: #536e91;
+  color: var(--color-brand-navy);
   margin: 12px 0;
 }
 .lpl-empty p {
@@ -257,7 +282,7 @@
   margin-bottom: 20px;
 }
 .lpl-empty a {
-  color: #4b79c1;
+  color: var(--color-brand-ink);
   text-decoration: underline;
   font-size: 12px;
 }
@@ -284,7 +309,7 @@
   inset: 0;
   z-index: 130;
   background: #213a6060;
-  backdrop-filter: blur(3px);
+
   display: grid;
   place-items: center;
   padding: 20px;

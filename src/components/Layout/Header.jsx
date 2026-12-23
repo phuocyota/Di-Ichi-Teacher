@@ -7,7 +7,7 @@ import { LanguageSwitcher } from "../Common/LanguageSwitcher.jsx";
 export const Header = ({ onMenu }) => {
   const { data } = usePortal();
   const teacherName = data.profile.name;
-  const unread = data.notifications.filter((n) => !n.readAt).length;
+  const unread = data.notifications?.filter((n) => !n.readAt).length;
   const initials = teacherName
     .split(/\s+/)
     .filter(Boolean)

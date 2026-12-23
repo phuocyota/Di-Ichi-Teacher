@@ -1,3 +1,8 @@
+import { FileButton, Grade } from "./homework/Grade.jsx";
+import { WorkRoster, StudentWork } from "./homework/StudentWork.jsx";
+import { date, classDate } from "./formatDate.js";
+import { useLessonWork } from "./homework/useLessonWork.js";
+import { classStudents } from "./homework/work.js";
 import HomeworkLessonAssign from './homework/HomeworkLessonAssign.jsx';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "../routes/localizedRouter.jsx";
@@ -40,7 +45,7 @@ const localDateTime = (value) => {
   const d = new Date(value);
   return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
-const date = (value) => (value ? new Date(value).toLocaleString("vi-VN") : "—");
+
 const Empty = ({ children = "Chưa có dữ liệu." }) => (
   <p className="portal-empty">{children}</p>
 );
@@ -51,17 +56,43 @@ const Card = ({ children, tone = "", className = "" }) => (
     {children}
   </article>
 );
-function FileButton({ id }) {
-  const { download, data } = usePortal();
-  return id ? (
-    <button type="button" onClick={() => download(id)}>
-      Tải {data.files?.find((f) => f.id === id)?.fileName || "tệp"}
-    </button>
-  ) : null;
+const classStatus = (status) => ({
+  active: "Đang học",
+  upcoming: "Sắp mở",
+  full: "Đủ sĩ số",
+  finished: "Đã kết thúc",
+  cancelled: "Đã hủy",
+}[status] || status);
+
+const rosterSections = ["students", "enrollments"];
+const workSections = [...rosterSections, "records", "homework", "submissions"];
+const tabSections = {
+  students: rosterSections,
+  attendance: [...rosterSections, "records", "schedules"],
+  homework: [...workSections, "schedules"],
+  progress: [...workSections, "scores"],
+  material: ["records", "documents"],
+  report: ["records", "schedules"],
+  quiz: ["records", ...rosterSections],
+  feedback: ["records", ...rosterSections],
+};
+
+function sectionStatus({ data, sectionErrors }, sections) {
+  const failed = sections.find((key) => sectionErrors?.[key]);
+  if (failed)
+    return (
+      <p className="portal-error">
+        <a href={`#error-${failed}`}>{sectionErrors[failed]}</a>
+      </p>
+    );
+  if (sections.some((key) => !data[key]))
+    return <p className="portal-loading" role="status">Đang tải dữ liệu…</p>;
+  return null;
 }
 
 export function PortalScreen({ mode = "dashboard" }) {
-  const { data, busy, reload } = usePortal();
+  const portal = usePortal();
+  const { data, busy, reload } = portal;
   const [classId, setClassId] = useState("");
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState(
@@ -73,18 +104,21 @@ export function PortalScreen({ mode = "dashboard" }) {
       setClassId("");
   }, [classId, data.classes]);
   // Mỗi màn chỉ tải và đồng bộ phần dữ liệu nó hiển thị.
-  const ready = usePortalSections(sectionsForMode(mode, teacher));
-  if (!ready)
-    return (
-      <p className="portal-loading" role="status">
-        Đang tải dữ liệu…
-      </p>
-    );
+  const sections = sectionsForMode(mode, teacher);
+  const classMode = mode === "classes" || mode === "courses";
+  const selectedClass = classMode && data.classes.find((c) => c.id === classId);
+  const matchingClasses = classMode && data.classes.filter((c) =>
+    c.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const required = classMode ? tabSections[tab] ?? ["records"] : sections;
+  const ready = usePortalSections(sections, required);
+  const status = ready ? null : sectionStatus(portal, required);
+  if (!classMode && status) return status;
   const title =
     mode === "dashboard" && teacher ? "Tổng quan giảng dạy" : titles[mode];
   const className = (id) => data.classes.find((c) => c.id === id)?.name || "—";
   const studentName = (id) =>
-    data.students.find((s) => s.id === id)?.name || "—";
+    data.students?.find((s) => s.id === id)?.name || "—";
   const filtered = (rows) =>
     rows.filter(
       (r) =>
@@ -103,7 +137,9 @@ export function PortalScreen({ mode = "dashboard" }) {
   const records = (kind) =>
     filtered(
       allRecords.filter(
-        (r) => r.kind === kind || (kind === "quiz" && r.kind === "exam"),
+        (r) => r.kind === kind ||
+          (kind === "quiz" && r.kind === "exam") ||
+          (teacher && kind === "exam" && r.kind === "quiz"),
       ),
     );
   const completed = allRecords.filter(
@@ -201,46 +237,39 @@ export function PortalScreen({ mode = "dashboard" }) {
   else if (["classes", "courses"].includes(mode))
     content = (
       <>
-        <div className="portal-grid">
-          {data.classes
-            .filter(
-              (c) =>
-                (!classId || c.id === classId) &&
-                (!search ||
-                  c.name.toLowerCase().includes(search.toLowerCase())),
-            )
-            .map((c) => {
-              const course = data.courses.find((x) => x.id === c.courseId);
+        {selectedClass ? (
+          <header className="portal-card class-summary">
+            <div>
+              <h2 data-i18n-skip>{selectedClass.name}</h2>
+              <p><span data-i18n-skip>{selectedClass.code}</span> · {classStatus(selectedClass.status)}</p>
+            </div>
+            <p>{classDate(selectedClass.startDate)} — {classDate(selectedClass.endDate)}</p>
+            <button onClick={() => {
+              setClassId("");
+              setSearch("");
+              setTab(teacher ? "students" : "lesson");
+            }}>← Tất cả lớp</button>
+          </header>
+        ) : matchingClasses.length ? (
+          <div className="portal-grid">
+            {matchingClasses.map((c) => {
+              const course = data.courses?.find((x) => x.id === c.courseId);
               return (
                 <Card key={c.id}>
-                  <h2>{c.name}</h2>
-                  <p>
-                    {course?.name} · {course?.level}
-                  </p>
-                  <p className="portal-muted">
-                    {c.code} ·{" "}
-                    {{
-                      active: "Đang học",
-                      upcoming: "Sắp mở",
-                      full: "Đủ sĩ số",
-                      finished: "Đã kết thúc",
-                      cancelled: "Đã hủy",
-                    }[c.status] || c.status}
-                  </p>
-                  <p>
-                    {date(c.startDate)} — {date(c.endDate)}
-                  </p>
-                  <p>{course?.orientation || c.note}</p>
-                  <button onClick={() => setClassId(c.id)}>Xem lớp</button>
+                  <h2 data-i18n-skip>{c.name}</h2>
+                  {course && <p>{course.name} · {course.level}</p>}
+                  <p className="portal-muted">{c.code} · {classStatus(c.status)}</p>
+                  <p>{classDate(c.startDate)} — {classDate(c.endDate)}</p>
+                  {(course?.orientation || c.note) && <p>{course?.orientation || c.note}</p>}
+                  <button className="view-class" onClick={() => {
+                    setSearch("");
+                    setClassId(c.id);
+                  }}>Xem lớp</button>
                 </Card>
               );
             })}
-        </div>
-        {!data.classes.some(
-          (c) =>
-            (!classId || c.id === classId) &&
-            (!search || c.name.toLowerCase().includes(search.toLowerCase())),
-        ) && (
+          </div>
+        ) : (
           <Empty>
             {data.classes.length
               ? "Không có lớp học phù hợp với bộ lọc."
@@ -249,7 +278,7 @@ export function PortalScreen({ mode = "dashboard" }) {
         )}
         {classId && (
           <>
-            <div className="portal-actions">
+            <div className="portal-actions class-tabs">
               {(teacher
                 ? [
                     "students",
@@ -282,8 +311,8 @@ export function PortalScreen({ mode = "dashboard" }) {
                 </button>
               ))}
             </div>
-            {tab === "students" ? (
-              <Roster classId={classId} />
+            {status || (tab === "students" ? (
+              <Roster key={classId} classId={classId} />
             ) : tab === "attendance" ? (
               <ScheduleList
                 rows={data.schedules.filter((s) => s.classId === classId)}
@@ -305,7 +334,7 @@ export function PortalScreen({ mode = "dashboard" }) {
                 rows={records(tab)}
                 teacher={teacher}
               />
-            )}
+            ))}
           </>
         )}
       </>
@@ -415,12 +444,15 @@ export function PortalScreen({ mode = "dashboard" }) {
           <RefreshCw size={15} aria-hidden="true" /> Làm mới
         </button>
       </header>
-      {!["dashboard", "profile", "achievements"].includes(mode) && (
+      {!selectedClass && !["dashboard", "profile", "achievements"].includes(mode) && (
         <div className="portal-toolbar portal-filters">
           <select
             aria-label="Lọc lớp học"
             value={classId}
-            onChange={(e) => setClassId(e.target.value)}
+            onChange={(e) => {
+              if (classMode) setSearch("");
+              setClassId(e.target.value);
+            }}
           >
             <option value="">Tất cả lớp</option>
             {data.classes.map((c) => (
@@ -491,37 +523,60 @@ function Notifications() {
 }
 function Roster({ classId }) {
   const { data } = usePortal();
-  const students = data.students.filter((s) =>
-    data.enrollments.some((e) => e.studentId === s.id && e.classId === classId),
+  const students = classStudents(data, classId);
+  const [selected, setSelected] = useState(null);
+  const student = students.find((s) => s.id === selected);
+  useEffect(() => {
+    if (!student) setSelected(null);
+  }, [student]);
+  if (student) return (
+    <StudentDetail key={student.id} classId={classId} student={student} onBack={() => setSelected(null)} />
   );
   return (
     <Card>
       <h2>Danh sách học sinh</h2>
       {students.length ? (
-        <div className="portal-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Mã học sinh</th>
-                <th>Họ tên</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.code}</td>
-                  <td>{s.name}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="roster-list">
+          {students.map((s) => (
+            <button key={s.id} onClick={() => setSelected(s.id)}>
+              <span data-i18n-skip>{s.code}</span>
+              <strong data-i18n-skip>{s.name}</strong>
+              <span>Xem bài làm &amp; kết quả</span>
+            </button>
+          ))}
         </div>
       ) : (
-        <Empty />
+        <Empty>Lớp chưa có học sinh đang ghi danh.</Empty>
       )}
     </Card>
   );
 }
+function StudentDetail({ student, classId, onBack }) {
+  const portal = usePortal();
+  const { results, retry } = useLessonWork(portal.data.homework, classId, student.id);
+  const workStatus = sectionStatus(portal, workSections);
+  return (
+    <section className="work-stack">
+      <div className="portal-actions">
+        <button onClick={onBack}>← Danh sách học sinh</button>
+        <h2 data-i18n-skip>{student.name} · {student.code}</h2>
+      </div>
+      <section className="work-stack student-section">
+        <h2>Bài làm</h2>
+        {workStatus || (
+          <StudentWork classId={classId} studentId={student.id} results={results} retry={retry} />
+        )}
+      </section>
+      <section className="work-stack student-section">
+        <h2>Kết quả học tập</h2>
+        {sectionStatus(portal, tabSections.progress) || (
+          <Results classId={classId} studentId={student.id} lessonScores={results} />
+        )}
+      </section>
+    </section>
+  );
+}
+
 function ScheduleList({ rows, className, teacher }) {
   const [selected, setSelected] = useState("");
   const schedule = rows.find((r) => r.id === selected);
@@ -650,6 +705,7 @@ function Homework({ classId, rows, teacher }) {
       {teacher && <HomeworkLessonAssign />}
       {teacher && (
         <button
+          className="primary assign-homework"
           disabled={!data.classes.length}
           onClick={() => {
             setEditing({});
@@ -712,10 +768,7 @@ function Homework({ classId, rows, teacher }) {
             <p>{h.note}</p>
             {teacher ? (
               h.lessonPlanId ? <Link to={`/bai-tap/${h.id}/bao-cao`}>Xem báo cáo chuẩn bị bài</Link> : <>
-                <p>
-                  {data.submissions.filter((s) => s.homeworkId === h.id).length}{" "}
-                  bài nộp
-                </p>
+                <WorkRoster assignment={h} />
                 <button
                   onClick={() => {
                     setEditing(h);
@@ -841,63 +894,6 @@ function Grading({ rows, studentName }) {
     </div>
   );
 }
-function Grade({ submission: s, title }) {
-  const { data, act, busy } = usePortal();
-  const [score, setScore] = useState(s.score ?? "");
-  const [note, setNote] = useState(s.markedBy ? s.note || "" : "");
-  const meta = data.records.find(
-    (r) => r.kind === "submission-files" && r.parentId === s.id,
-  );
-  return (
-    <Card>
-      <h2>{title}</h2>
-      <p>Nộp lúc {date(s.submittedAt)}</p>
-      <p>{meta?.content.text || (!s.markedBy ? s.note : "")}</p>
-      {meta?.content.fileIds?.map((id) => (
-        <FileButton key={id} id={id} />
-      ))}
-      <label>
-        Điểm /100
-        <input
-          type="number"
-          min="0"
-          max="100"
-          step="1"
-          value={score}
-          onChange={(e) => setScore(e.target.value)}
-        />
-      </label>
-      <label>
-        Nhận xét
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
-      <p>{meta?.content.returned ? "Đã trả bài" : "Chưa trả bài"}</p>
-      <div className="portal-actions">
-        {[false, true].map((returned) => (
-          <button
-            key={String(returned)}
-            disabled={
-              busy ||
-              score === "" ||
-              !Number.isInteger(Number(score)) ||
-              Number(score) < 0 ||
-              Number(score) > 100
-            }
-            onClick={() =>
-              act(`/submissions/${s.id}/grade`, {
-                method: "PATCH",
-                body: { score: Number(score), note, returned },
-              })
-            }
-          >
-            {returned ? "Lưu và trả bài" : "Lưu nháp"}
-          </button>
-        ))}
-      </div>
-    </Card>
-  );
-}
-
 function Records({ kind, classId, rows, teacher }) {
   const { data, act, busy } = usePortal();
   const [editing, setEditing] = useState(null);
@@ -1163,6 +1159,7 @@ function Records({ kind, classId, rows, teacher }) {
                       </select>
                     </label>
                     <button
+                      className="danger"
                       type="button"
                       disabled={questions.length < 2}
                       onClick={() =>
@@ -1223,7 +1220,7 @@ function Records({ kind, classId, rows, teacher }) {
               {data.classes.find((c) => c.id === r.classId)?.name} ·{" "}
               {date(r.createdAt)}
               {r.ownerId &&
-                ` · ${data.students.find((s) => s.id === r.ownerId)?.name || ""}`}
+                ` · ${data.students?.find((s) => s.id === r.ownerId)?.name || ""}`}
             </p>
             <p>{r.content.body}</p>
             {r.content.url && (
@@ -1234,7 +1231,7 @@ function Records({ kind, classId, rows, teacher }) {
             <FileButton id={r.content.fileId} />
             {kind === "lesson" && !teacher && (
               <>
-                <progress
+                <progress aria-label="Tiến độ học tập"
                   max="100"
                   value={
                     data.records.find(
@@ -1274,7 +1271,7 @@ function Records({ kind, classId, rows, teacher }) {
                     Bắt đầu / tiếp tục
                   </button>
                 )}
-                {data.records
+                {teacher ? <WorkRoster assignment={r} quiz /> : data.records
                   .filter(
                     (a) =>
                       a.kind === "attempt" &&
@@ -1283,10 +1280,7 @@ function Records({ kind, classId, rows, teacher }) {
                   )
                   .map((a) => (
                     <p key={a.id}>
-                      {teacher
-                        ? data.students.find((s) => s.id === a.ownerId)?.name
-                        : "Kết quả"}
-                      : {a.content.score}/100 · {date(a.content.submittedAt)}
+                      Kết quả: {a.content.score}/100 · {date(a.content.submittedAt)}
                     </p>
                   ))}
               </>
@@ -1295,6 +1289,7 @@ function Records({ kind, classId, rows, teacher }) {
               <div className="portal-actions">
                 <button onClick={() => edit(r)}>Chỉnh sửa</button>
                 <button
+                  className="danger"
                   disabled={busy}
                   onClick={() => {
                     if (window.confirm(translateText("Xóa nội dung này?", i18n)))
@@ -1421,13 +1416,14 @@ function QuizTaking({ quiz, initial, onClose }) {
     </Card>
   );
 }
-function Results({ classId, search = "" }) {
+function Results({ classId, studentId, lessonScores, search = "" }) {
   const { data } = usePortal();
   const [editing, setEditing] = useState(null);
   const records = data.records.filter((r) => !classId || r.classId === classId);
   const lessons = records.filter((r) => r.kind === "lesson");
   const students = data.students.filter(
     (s) =>
+      (!studentId || s.id === studentId) &&
       (!search.trim() ||
         `${s.name} ${s.code || ""}`
           .toLocaleLowerCase()
@@ -1442,7 +1438,8 @@ function Results({ classId, search = "" }) {
       {data.profile.userType === "TEACHER" && (
         <button
           disabled={!data.classes.length}
-          onClick={() => setEditing({ classId })}
+          className="add-score"
+          onClick={() => setEditing({ classId, studentId })}
         >
           Thêm điểm số
         </button>
@@ -1450,18 +1447,17 @@ function Results({ classId, search = "" }) {
       {editing && (
         <ScoreEditor
           key={editing.id || "new"}
+          fixedStudent={Boolean(studentId)}
           initial={editing}
           onClose={() => setEditing(null)}
         />
       )}
       <div className="portal-grid">
         {students.map((s) => {
-          const completed = records.filter(
-            (r) =>
-              r.kind === "progress" &&
-              r.ownerId === s.id &&
-              r.content.percent === 100,
-          ).length;
+          const completedIds = new Set(records
+            .filter((r) => r.kind === "progress" && r.ownerId === s.id && r.content.percent === 100)
+            .map((r) => r.parentId ?? r.id));
+          const completed = completedIds.size;
           const studentLessons = lessons.filter((l) =>
             data.enrollments.some(
               (e) => e.studentId === s.id && e.classId === l.classId,
@@ -1476,14 +1472,20 @@ function Results({ classId, search = "" }) {
               <p>
                 Bài học hoàn thành: {completed}/{studentLessons}
               </p>
-              <progress
+              <progress aria-label="Tiến độ học tập"
                 max="100"
                 value={studentLessons ? (completed * 100) / studentLessons : 0}
               />
+              {studentId && lessons.filter(l => completedIds.has(l.id)).map(l => (
+                <p data-i18n-skip key={l.id}>{l.content.title}</p>
+              ))}
+              {lessonScores && data.homework
+                .filter(h => h.classId === classId && h.lessonPlanId && lessonScores[h.id]?.work?.score != null)
+                .map(h => <p key={h.id}>{h.title}: {lessonScores[h.id].work.score}/100</p>)}
               {scores.map((v) => (
                 <div key={v.id}>
                   <p>
-                    {v.title}: {v.score}/{v.maxScore}
+                    {v.title}: {v.score}/{v.maxScore} {studentId && v.note}
                   </p>
                   {data.profile.userType === "TEACHER" && (
                     <button onClick={() => setEditing(v)}>Sửa điểm</button>
@@ -1504,7 +1506,7 @@ function Results({ classId, search = "" }) {
                 .map((sub) => (
                   <p key={sub.id}>
                     {data.homework.find((h) => h.id === sub.homeworkId)?.title}:{" "}
-                    {sub.score}/{sub.maxScore} · {sub.note}
+                    {sub.score}/{sub.maxScore ?? 100} · {sub.note}
                   </p>
                 ))}
               {records
@@ -1536,7 +1538,7 @@ function Results({ classId, search = "" }) {
   );
 }
 
-function ScoreEditor({ initial, onClose }) {
+function ScoreEditor({ initial, onClose, fixedStudent }) {
   const { data, act, busy, setError } = usePortal();
   const [form, setForm] = useState({
     classId: initial.classId || "",
@@ -1576,34 +1578,36 @@ function ScoreEditor({ initial, onClose }) {
   return (
     <Card>
       <form onSubmit={save}>
-        <ClassField
-          value={form.classId}
-          onChange={(v) => {
-            set("classId", v);
-            set("studentId", "");
-          }}
-        />
-        <label>
-          Học sinh
-          <select
-            required
-            value={form.studentId}
-            onChange={(e) => set("studentId", e.target.value)}
-          >
-            <option value="">Chọn học sinh</option>
-            {data.students
-              .filter((s) =>
-                data.enrollments.some(
-                  (e) => e.classId === form.classId && e.studentId === s.id,
-                ),
-              )
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-          </select>
-        </label>
+        <fieldset disabled={fixedStudent} className="work-stack">
+          <ClassField
+            value={form.classId}
+            onChange={(v) => {
+              set("classId", v);
+              set("studentId", "");
+            }}
+          />
+          <label>
+            Học sinh
+            <select
+              required
+              value={form.studentId}
+              onChange={(e) => set("studentId", e.target.value)}
+            >
+              <option value="">Chọn học sinh</option>
+              {data.students
+                .filter((s) =>
+                  data.enrollments.some(
+                    (e) => e.classId === form.classId && e.studentId === s.id,
+                  ),
+                )
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+        </fieldset>
         {[
           ["title", "Tên bài kiểm tra"],
           ["subject", "Môn / kỹ năng"],

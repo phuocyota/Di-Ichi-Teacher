@@ -25,3 +25,13 @@
 .homework-lesson-report th {
   white-space: nowrap;
 }
+.work-mobile-label { display: none; }
+@media (max-width: 700px) {
+  .homework-lesson-report .portal-table :is(table, tbody, tr) { display: block; }
+  .homework-lesson-report thead { display: none; }
+  .homework-lesson-report tr { padding: 12px; background: white; border-bottom: 1px solid var(--teacher-border); }
+  .homework-lesson-report td { display: block; padding: 4px; border: none; overflow-wrap: anywhere; }
+  .homework-lesson-report td:nth-child(2) { font-size: 16px; font-weight: 600; }
+  .work-mobile-label { display: inline-block; margin-right: 8px; color: var(--teacher-muted); }
+  .work-report-detail { position: static; width: 100%; }
+}

@@ -5,7 +5,6 @@ import LessonLibrary from "../library/LessonLibrary.jsx";
 import LessonPlanner from "../lesson-planner/LessonPlanner.jsx";
 import LessonPlanList from "../lesson-planner/LessonPlanList.jsx";
 import LessonProgress from "../lesson-planner/LessonProgress.jsx";
-import ActivityStudio from "../lesson-planner/ActivityStudio.jsx";
 import { MainLayout } from "../layouts/MainLayout.jsx";
 import { DashboardPage } from "../pages/Dashboard/DashboardPage.jsx";
 import { TeachingSchedulePage } from "../pages/TeachingSchedule/TeachingSchedulePage.jsx";
@@ -43,10 +42,6 @@ const routesForLocale = (locale) => ({
         { path: "soan-giao-an/:planId", element: <LessonPlanner /> },
         { path: "giao-an", element: <LessonPlanList /> },
         { path: "giao-an/:planId/tien-do", element: <LessonProgress /> },
-        { path: "tao-hoat-dong", element: <ActivityStudio /> },
-        { path: "tao-hoat-dong/:planId", element: <ActivityStudio /> },
-        { path: "soan-elearning", element: <ActivityStudio /> },
-        { path: "soan-elearning/:planId", element: <ActivityStudio /> },
         { path: "lich-giang-day", element: <TeachingSchedulePage /> },
         { path: "lop-hoc-cua-toi", element: <MyClassesPage /> },
         { path: "ngan-hang-bai-tap", element: <AssignmentBankPage /> },

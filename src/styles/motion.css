@@ -1,0 +1,87 @@
+/* Hiệu ứng chung của các cổng Di-Ichi. Chỉ chạy khi thiết bị không bật "giảm chuyển động". */
+@keyframes fx-rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes fx-fade { from { opacity: 0; } }
+@keyframes fx-pop { from { opacity: 0; scale: .96; translate: 0 8px; } }
+@keyframes fx-slide-in { from { translate: -100% 0; } }
+@keyframes fx-badge { 0% { scale: 0; } 70% { scale: 1.2; } }
+@keyframes fx-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes fx-loading { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --fx-fast: 140ms;
+    --fx-base: 240ms;
+    --fx-slow: 420ms;
+    --fx-ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  /* Vào trang. "backwards" để không giữ transform, tránh lệch phần tử position: fixed bên trong. */
+  .teacher-content > div > :not(.fixed),
+  .portal > .class-tabs + * { animation: fx-rise var(--fx-base) var(--fx-ease) backwards; }
+
+  /* Nhóm thẻ hiện lần lượt. */
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > * { animation: fx-rise var(--fx-slow) var(--fx-ease) backwards; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(2) { animation-delay: 45ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(3) { animation-delay: 90ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(4) { animation-delay: 135ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(5) { animation-delay: 180ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(6) { animation-delay: 225ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(7) { animation-delay: 270ms; }
+  :is(.teacher-content .portal-grid, .ll-grid, .roster-list) > :nth-child(n + 8) { animation-delay: 315ms; }
+
+  /* Thẻ bấm được: nhấc nhẹ khi rê chuột. */
+  .portal-card:has(> .portal-shortcut),
+  .portal-card:has(> .view-class),
+  .ll-card {
+    transition: translate var(--fx-base) var(--fx-ease), box-shadow var(--fx-base) var(--fx-ease), border-color var(--fx-base), background-color var(--fx-fast);
+  }
+  @media (hover: hover) {
+    :is(.portal-card:has(> .portal-shortcut), .portal-card:has(> .view-class), .ll-card):hover {
+      translate: 0 -3px;
+      border-color: #ffe02a;
+      box-shadow: 0 2px 4px rgb(7 20 43 / .04), 0 14px 32px rgb(7 20 43 / .1);
+    }
+  }
+
+  /* Nút, menu, liên kết. */
+  .teacher-shell :is(button, a):not(.fixed, .absolute, .teacher-backdrop, .fc *, .lesson-planner *, [class*="live-"] *) {
+    transition: background-color var(--fx-fast), color var(--fx-fast), border-color var(--fx-fast), box-shadow var(--fx-base) var(--fx-ease), scale var(--fx-fast) var(--fx-ease), translate var(--fx-base) var(--fx-ease);
+  }
+  .teacher-shell button:not(:disabled, .fixed, .absolute, .teacher-backdrop, .fc *, .lesson-planner *, [class*="live-"] *):active { scale: .97; }
+  .portal button.primary:hover:not(:disabled),
+  button.bg-brand:hover:not(:disabled) { box-shadow: 0 6px 16px rgb(250 200 0 / .32); }
+  :is(button, a) > :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-refresh-cw) {
+    transition: translate var(--fx-base) var(--fx-ease), rotate var(--fx-slow) var(--fx-ease);
+  }
+  :is(button, a):hover > :is(.lucide-arrow-right, .lucide-chevron-right) { translate: 3px 0; }
+  :is(button, a):hover > .lucide-arrow-up-right { translate: 2px -2px; }
+  :is(button, a):hover > .lucide-refresh-cw { rotate: 120deg; }
+
+  /* Hộp thoại, menu nổi, menu trượt trên điện thoại. */
+  div.fixed.inset-0:not(.live-panels, .justify-end),
+  .ll-overlay,
+  .teacher-backdrop,
+  :is(.tt-dialog, .ll-share)[open]::backdrop { animation: fx-fade var(--fx-base) ease-out backwards; }
+  div.fixed.inset-0:not(.live-panels, .justify-end) > :is(section, form, div, article):not(.absolute),
+  :is(.tt-dialog, .ll-share)[open],
+  .ll-overlay > .ll-dialog,
+  main.min-h-screen > .relative > section { animation: fx-pop var(--fx-base) var(--fx-ease) backwards; }
+  .teacher-mobile-panel { animation: fx-slide-in var(--fx-base) var(--fx-ease) backwards; }
+
+  .portal-loading::after {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 3px;
+    margin: 12px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #e2e8f0 35%, #fac800 50%, #e2e8f0 65%) 0 0 / 200% 100%;
+    animation: fx-loading 1.3s linear infinite;
+  }
+  .portal-notice { animation: fx-pop var(--fx-slow) var(--fx-ease) backwards; }
+  .portal progress { animation: fx-reveal 700ms var(--fx-ease) backwards; }
+
+  .teacher-unread { animation: fx-badge var(--fx-slow) var(--fx-ease) backwards; }
+
+  :is(tbody tr) { transition: background-color var(--fx-fast); }
+}

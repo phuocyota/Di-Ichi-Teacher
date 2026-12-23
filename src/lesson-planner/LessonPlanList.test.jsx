@@ -161,3 +161,17 @@ it("keeps the plan visible and reports an API error when deletion fails", async 
   expect(await screen.findByRole("alert")).toHaveTextContent("Không thể xóa");
   expect(screen.getByRole("link", { name: "Phân số" })).toBeInTheDocument();
 });
+
+it.each([["elearning", "Bài e-learning"], ["activity", "Hoạt động"]])("keeps %s visible and removable without an editor link", async (editorMode, label) => {
+  items[0].editorMode = editorMode;
+  mount();
+  const row = (await screen.findByText(label)).closest("tr");
+  expect(within(row).queryByRole("link", { name: /Phân số/ })).toBeNull();
+  expect(within(row).queryByText("Mở soạn")).toBeNull();
+  fireEvent.click(within(row).getByRole("button", { name: /Xóa giáo án/ }));
+  const dialog = screen.getByRole("alertdialog");
+  expect(dialog).toHaveTextContent("thu hồi khỏi lớp");
+  fireEvent.click(within(dialog).getByText("Xác nhận xóa"));
+  await screen.findByText("Đã xóa giáo án");
+  expect(screen.queryByText(label)).toBeNull();
+});

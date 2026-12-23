@@ -8,7 +8,7 @@
   max-inline-size: 100%;
   padding-block: 10px;
   padding-inline: 14px 38px;
-  border: 1px solid #dce4ef;
+  border: 1px solid #cbd5e1;
   border-radius: 11px;
   background-color: #fff;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b9bb2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
@@ -32,15 +32,15 @@
 
 :root select:not([multiple]):not([size]):enabled:hover,
 :root select:not([multiple])[size="1"]:enabled:hover {
-  border-color: #b8cbe7;
-  background-color: #fcfdff;
+  border-color: #94a3b8;
+  background-color: #fff;
 }
 
 :root select:not([multiple]):not([size]):is(:focus-visible, :open),
 :root select:not([multiple])[size="1"]:is(:focus-visible, :open) {
-  border-color: #8aace3;
+  border-color: var(--color-brand-hover);
   outline: 0;
-  box-shadow: 0 0 0 3px #dfeafd99;
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
 }
 
 :root select:not([multiple]):not([size]):disabled,
@@ -48,7 +48,7 @@
 :root fieldset:disabled select:not([multiple]) {
   background-color: #f4f6fa;
   border-color: #e6ebf3;
-  color: #a1adc0;
+  color: #526078;
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -81,7 +81,7 @@
   :root select:not([multiple]):not([size]):open::picker-icon,
   :root select:not([multiple])[size="1"]:open::picker-icon {
     rotate: 180deg;
-    color: #5c82be;
+    color: var(--color-brand-ink);
   }
 
   :root select:not([multiple]):not([size])::picker(select),
@@ -139,14 +139,14 @@
     select:not([multiple])[size="1"]
     option:enabled:is(:hover, :focus, :focus-visible) {
     outline: none;
-    background: #f2f6fc;
-    color: #3b6095;
+    background: var(--color-brand-soft);
+    color: var(--color-brand-ink);
   }
 
   :root select:not([multiple]):not([size]) option:checked,
   :root select:not([multiple])[size="1"] option:checked {
-    background: #eaf1fd;
-    color: #3b65a2;
+    background: var(--color-brand-selected);
+    color: var(--color-brand-ink);
     font-weight: 600;
   }
 
@@ -155,14 +155,14 @@
     content: "✓";
     order: 1;
     margin-inline-start: auto;
-    color: #5b82bc;
+    color: var(--color-brand-ink);
     font-weight: 700;
     flex-shrink: 0;
   }
 
   :root select:not([multiple]):not([size]) option:disabled,
   :root select:not([multiple])[size="1"] option:disabled {
-    color: #a3afc1;
+    color: #526078;
     cursor: not-allowed;
   }
 }

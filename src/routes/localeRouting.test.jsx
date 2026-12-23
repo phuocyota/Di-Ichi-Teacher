@@ -1,3 +1,4 @@
+import { menuItems } from '../components/Layout/menu.js';
 import React from 'react';
 import { transferableAbortController } from 'node:util';
 import '@testing-library/jest-dom/vitest';
@@ -119,7 +120,13 @@ describe('Locale routes', () => {
     for (const path of ['../lesson', '#scores', '?week=1', 'https://example.com', '//example.com']) expect(localizedPath(path, 'en')).toBe(path);
   });
   it.each(['en', 'vn'])('registers every existing page and dynamic route under /%s', locale => {
-    const paths = ['login', 'dashboard', 'thu-vien-bai-giang', 'soan-giao-an', 'soan-giao-an/p1', 'giao-an', 'giao-an/p1/tien-do', 'tao-hoat-dong', 'tao-hoat-dong/p1', 'soan-elearning', 'soan-elearning/p1', 'lich-giang-day', 'lop-hoc-cua-toi', 'ngan-hang-bai-tap', 'ngan-hang-de-thi', 'cham-diem', 'ket-qua-hoc-tap', 'ho-so-ca-nhan', 'lop-hoc-online', 'lop-hoc-online/s1'];
+    expect(menuItems[0].path).toBe('/dashboard');
+    for (const path of ['tao-hoat-dong', 'soan-elearning']) {
+      expect(menuItems.some(item => item.path === '/' + path)).toBe(false);
+      for (const suffix of ['', '/p1'])
+        expect(matchRoutes(appRoutes, `/${locale}/${path}${suffix}`).at(-1).route.path).toBe('*');
+    }
+    const paths = ['login', 'dashboard', 'thu-vien-bai-giang', 'soan-giao-an', 'soan-giao-an/p1', 'giao-an', 'giao-an/p1/tien-do', 'lich-giang-day', 'lop-hoc-cua-toi', 'ngan-hang-bai-tap', 'ngan-hang-de-thi', 'cham-diem', 'ket-qua-hoc-tap', 'ho-so-ca-nhan', 'lop-hoc-online', 'lop-hoc-online/s1'];
     for (const path of paths) {
       const matches = matchRoutes(appRoutes, `/${locale}/${path}`);
       expect(matches.at(-1).route.path).not.toBe('*');

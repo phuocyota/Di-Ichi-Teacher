@@ -10,7 +10,6 @@ const destinations = {
   "bat-dau": "/lich-giang-day",
   "diem-danh": "/lop-hoc-cua-toi",
   "giao-an": "/soan-giao-an",
-  elearning: "/soan-elearning",
   "hoc-lieu": "/thu-vien-bai-giang",
   "lop-online": "/lop-hoc-online",
   "bai-tap": "/ngan-hang-bai-tap",
@@ -29,12 +28,12 @@ export function UserGuidePage() {
   }, [hash]);
 
   return (
-    <main data-i18n-skip className="min-h-screen bg-orange-50/60 px-4 py-5 text-slate-900 sm:px-8 sm:py-8">
+    <main data-i18n-skip className="min-h-screen bg-slate-50 px-4 py-5 text-brand-navy sm:px-8 sm:py-8">
       <div className="mx-auto max-w-6xl">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             to={token ? "/dashboard" : "/login"}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg font-bold text-orange-900 underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-brand-ink underline-offset-4 hover:underline"
           >
             <ArrowLeft size={18} aria-hidden="true" />
             {token ? guide.home : guide.login}
@@ -42,19 +41,19 @@ export function UserGuidePage() {
           <LanguageSwitcher />
         </div>
 
-        <header className="rounded-3xl bg-orange-950 p-6 text-white sm:p-10">
-          <BookOpen size={28} className="mb-4 text-orange-200" aria-hidden="true" />
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{guide.title}</h1>
-          <p className="mt-3 max-w-2xl leading-relaxed text-orange-100">{guide.intro}</p>
+        <header className="rounded-3xl bg-brand-navy p-6 text-white sm:p-10">
+          <BookOpen size={28} className="mb-4 text-brand" aria-hidden="true" />
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{guide.title}</h1>
+          <p className="mt-3 max-w-2xl leading-relaxed text-brand-soft">{guide.intro}</p>
         </header>
 
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav aria-labelledby="guide-contents" className="rounded-2xl border border-orange-100 bg-white p-4 lg:sticky lg:top-5">
-            <h2 id="guide-contents" className="px-2 font-black">{guide.contents}</h2>
+          <nav aria-labelledby="guide-contents" className="rounded-2xl border border-slate-200 bg-white p-4 lg:sticky lg:top-5">
+            <h2 id="guide-contents" className="px-2 font-semibold">{guide.contents}</h2>
             <ul className="mt-2">
               {sections.map(([id, section]) => (
                 <li key={id}>
-                  <Link to={`#${id}`} className="flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-orange-50 hover:text-orange-900">
+                  <Link to={`#${id}`} className="flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-semibold text-slate-700 hover:bg-brand-soft hover:text-brand-ink">
                     {section.title}
                   </Link>
                 </li>
@@ -64,12 +63,12 @@ export function UserGuidePage() {
 
           <div className="grid gap-4">
             {sections.map(([id, section]) => (
-              <section key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className="scroll-mt-5 rounded-2xl border border-orange-100 bg-white p-5 sm:p-6">
-                <h2 id={`${id}-title`} className="text-xl font-black">{section.title}</h2>
-                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 marker:font-bold marker:text-orange-800 sm:text-base">
+              <section key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+                <h2 id={`${id}-title`} className="text-xl font-semibold">{section.title}</h2>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 marker:font-semibold marker:text-brand-ink sm:text-base">
                   {section.steps.map((step) => <li key={step}>{step}</li>)}
                 </ol>
-                <Link to={destinations[id]} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg font-bold text-orange-800 underline-offset-4 hover:underline">
+                <Link to={destinations[id]} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-brand-ink underline-offset-4 hover:underline">
                   {section.link}
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>

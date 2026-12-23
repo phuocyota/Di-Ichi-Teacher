@@ -1,3 +1,4 @@
+import { date } from '../../portal/formatDate.js'
 import { useScheduleBoundaryRefresh } from '../../hooks/useScheduleBoundaryRefresh.js'
 import { useOnlineScheduleWatcher } from '../../hooks/useOnlineScheduleWatcher.js';
 import { useResourceUpdates } from '../../services/realtime.js';
@@ -70,20 +71,20 @@ export const OnlineClassesPage = () => {
   return (
     <div className="space-y-5">
       <PageHeader title="Lớp học Online" description="Mở phòng trực tuyến theo lịch được phân công." />
-      {loading && <Card><p className="py-8 text-center font-bold text-slate-500">Đang tải lịch dạy...</p></Card>}
-      {error && <Card><div className="text-center"><p className="font-bold text-red-600">{error}</p><button type="button" onClick={load} className="mt-4 inline-flex items-center gap-2 font-bold text-orange-600"><RefreshCw size={17} />Thử lại</button></div></Card>}
-      {!loading && !error && !classes.length && <Card><p className="py-8 text-center font-bold text-slate-500">Chưa có lớp online trong thời gian này.</p></Card>}
+      {loading && <Card><p className="py-8 text-center font-semibold text-slate-500">Đang tải lịch dạy...</p></Card>}
+      {error && <Card><div className="text-center"><p className="font-semibold text-red-600">{error}</p><button type="button" onClick={load} className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-ink"><RefreshCw size={17} />Thử lại</button></div></Card>}
+      {!loading && !error && !classes.length && <Card><p className="py-8 text-center font-semibold text-slate-500">Chưa có lớp online trong thời gian này.</p></Card>}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {classes.map((item) => (
           <Card key={item.scheduleId}>
-            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-orange-50 text-orange-600"><Video size={28} /></div>
-            <h2 className="mt-4 text-xl font-black text-slate-950">{item.className}</h2>
-            <p className="font-bold text-orange-600">{item.courseName}</p>
+            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-brand-navy"><Video size={28} /></div>
+            <h2 className="mt-4 text-xl font-semibold text-brand-navy">{item.className}</h2>
+            <p className="font-semibold text-brand-ink">{item.courseName}</p>
             <div className="mt-4 space-y-2 text-sm font-semibold text-slate-600">
               <p className="flex gap-2"><Clock3 size={18} />{formatTime(item.startAt, item.endAt)}</p>
               <p className="flex gap-2"><GraduationCap size={18} />{item.physicalRoom || 'Phòng trực tuyến'}</p>
             </div>
-            <button type="button" disabled={Boolean(item.sessionError) || (item.onlineSession ? !(item.onlineSession.me?.canStart || item.onlineSession.me?.canJoin) : !item.canStart) || Boolean(starting)} onClick={() => start(item)} className="mt-5 w-full rounded-2xl bg-orange-600 px-4 py-3 font-black text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">
+            <button type="button" disabled={Boolean(item.sessionError) || (item.onlineSession ? !(item.onlineSession.me?.canStart || item.onlineSession.me?.canJoin) : !item.canStart) || Boolean(starting)} onClick={() => start(item)} className="mt-5 w-full rounded-2xl bg-brand text-brand-navy enabled:hover:bg-brand-hover px-4 py-3 font-semibold disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700">
               {item.sessionError || (item.onlineSession?.features?.lifecycle && item.onlineSession.session?.status === 'ended' ? 'Đã kết thúc' : item.onlineSession && !item.onlineSession.me?.canStart && !item.onlineSession.me?.canJoin ? item.onlineSession.me?.joinReason : null) || (starting === item.scheduleId ? 'Đang mở lớp...' : (item.onlineSession?.session?.status === 'active' || item.meetingStarted) ? 'Vào lại lớp' : (item.onlineSession?.me?.canStart ?? item.canStart) ? 'Bắt đầu lớp' : item.startReason || 'Chưa thể bắt đầu')}
             </button>
           </Card>
@@ -94,7 +95,5 @@ export const OnlineClassesPage = () => {
 }
 
 const formatTime = (startAt, endAt) => {
-  const formatter = new Intl.DateTimeFormat('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-  const end = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' })
-  return `${formatter.format(new Date(startAt))} - ${end.format(new Date(endAt))}`
+  return `${date(startAt)} - ${date(endAt)}`
 }

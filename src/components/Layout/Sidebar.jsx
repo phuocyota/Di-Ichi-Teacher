@@ -11,7 +11,7 @@ export const Sidebar = ({ open, onClose }) => {
   const { data } = usePortal();
   const drawer = useRef(null);
   const today = new Date().toLocaleDateString("en-CA");
-  const todayClasses = data.schedules.filter(
+  const todayClasses = data.schedules?.filter(
     (s) =>
       new Date(s.startAt).toLocaleDateString("en-CA") === today &&
       s.status !== "cancelled",
@@ -70,8 +70,8 @@ export const Sidebar = ({ open, onClose }) => {
       </div>
       <div className="teacher-today">
         <span>Hôm nay</span>
-        <strong>{todayClasses} buổi học</strong>
-        <p>{data.students.length} học sinh trong các lớp</p>
+        <strong>{todayClasses ?? "—"} buổi học</strong>
+        <p>{data.students?.length ?? "—"} học sinh trong các lớp</p>
       </div>
       <nav aria-label="Điều hướng giáo viên" className="teacher-navigation">
         {menuItems.map((item, index) => {

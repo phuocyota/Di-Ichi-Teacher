@@ -13,16 +13,15 @@ import {
 } from "lucide-react";
 
 export const menuItems = [
-  { label: 'Soạn e-learning', path: '/soan-elearning', icon: ClipboardList, badge: null },
-  { label: 'Giáo án của tôi', path: '/giao-an', icon: ClipboardList, badge: null },
-  { label: 'Soạn giáo án', path: '/soan-giao-an', icon: NotebookTabs, badge: null },
-  { label: 'Thư viện bài giảng', path: '/thu-vien-bai-giang', icon: BookOpen, badge: null },
   {
     label: "Tổng quan",
     path: "/dashboard",
     icon: LayoutDashboard,
     badge: null,
   },
+  { label: 'Giáo án của tôi', path: '/giao-an', icon: ClipboardList, badge: null },
+  { label: 'Soạn giáo án', path: '/soan-giao-an', icon: NotebookTabs, badge: null },
+  { label: 'Thư viện bài giảng', path: '/thu-vien-bai-giang', icon: BookOpen, badge: null },
   {
     label: "Lịch giảng dạy",
     path: "/lich-giang-day",

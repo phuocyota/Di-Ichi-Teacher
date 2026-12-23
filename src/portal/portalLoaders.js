@@ -12,7 +12,9 @@ export async function listAll(path, params = {}, signal) {
       params: { ...params, page, size: PAGE_SIZE },
       signal,
     });
-    const data = Array.isArray(result?.data) ? result.data : [];
+    if (!Array.isArray(result?.data))
+      throw new Error("Dữ liệu portal không đúng định dạng. Vui lòng thử lại hoặc liên hệ quản trị viên.");
+    const data = result.data;
     rows.push(...data);
     if (!data.length || rows.length >= Number(result?.total ?? 0)) return rows;
   }

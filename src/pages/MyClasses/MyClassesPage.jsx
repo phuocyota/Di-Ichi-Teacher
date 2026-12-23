@@ -20,7 +20,7 @@ export const MyClassesPage = () => {
           setResult({ staffId: data.profile.id, attempt, error: getClassStaffErrorMessage(error) })
       })
     return () => controller.abort()
-  }, [data, attempt])
+  }, [data.profile.id, data.classes, attempt])
 
   const current = result?.staffId === data.profile.id && result?.attempt === attempt
   if (!current || result.error) return (

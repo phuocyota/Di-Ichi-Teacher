@@ -1,5 +1,5 @@
-.lp-back-list { color: #5274a3; font-size: 11px; border: 1px solid #dce4ef; border-radius: 8px; padding: 9px 12px; white-space: nowrap; }
-.lp-back-list:hover { background: #f0f5ff; }
+.lp-back-list { color: var(--color-brand-ink); font-size: 11px; border: 1px solid var(--teacher-control); border-radius: 10px; padding: 10px 12px; white-space: nowrap; background: white; }
+.lp-back-list:hover { background: var(--color-brand-selected); }
 .lp-block > header > div:first-child {
   min-width: 0;
   flex: 1;
@@ -79,7 +79,7 @@
   display: block;
   font-size: 10px;
   line-height: 1.6;
-  color: #98a3b4;
+  color: #526078;
 }
 .lp-tool-wheel {
   background: #fff0d6;
@@ -305,9 +305,9 @@
   }
 }
 .lesson-planner {
-  --lp-blue: #245bd8;
+  --lp-accent: var(--color-brand-ink);
   --lp-border: #e0e6ef;
-  color: #26334b;
+  color: var(--color-brand-navy);
   font-size: 14px;
 }
 .lesson-planner * {
@@ -324,7 +324,7 @@
   transition: background 0.15s;
 }
 .lesson-planner button:hover:not(:disabled) {
-  background: #f0f5ff;
+  background: var(--color-brand-soft);
 }
 .lesson-planner button:disabled {
   opacity: 0.45;
@@ -332,7 +332,7 @@
 }
 .lesson-planner button:focus-visible,
 .lesson-planner a:focus-visible {
-  outline: 3px solid #8db0ff;
+  outline: 3px solid var(--color-brand-hover);
   outline-offset: 2px;
 }
 .lesson-planner input,
@@ -350,7 +350,8 @@
 .lesson-planner input:focus,
 .lesson-planner select:focus,
 .lesson-planner textarea:focus {
-  outline: 2px solid #a7bfff;
+  outline: 2px solid var(--color-brand-focus);
+  border-color: var(--color-brand-hover);
   outline-offset: 1px;
 }
 .lesson-planner textarea {
@@ -386,7 +387,7 @@
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 750;
-  color: var(--lp-blue);
+  color: var(--lp-accent);
   margin-bottom: 8px;
 }
 .lp-top h1 {
@@ -395,7 +396,7 @@
   margin: 0 0 8px;
 }
 .lp-top > div > p:last-child {
-  color: #7b8699;
+  color: #526078;
   font-size: 13px;
 }
 .lp-actionbar {
@@ -427,8 +428,8 @@
   font-weight: 650;
 }
 .lesson-planner .lp-mode button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--lp-blue);
+  background: var(--color-brand-selected);
+  color: var(--lp-accent);
   box-shadow: 0 1px 5px #16305012;
 }
 .lp-save-actions {
@@ -440,21 +441,40 @@
   font-size: 11px;
   margin-right: 8px;
 }
+.lesson-planner :is(.lp-top, .lp-save-actions, .as-top) button:not(.lp-primary):enabled {
+  background: white;
+  border-color: var(--teacher-control);
+  color: var(--teacher-ink);
+}
+.lesson-planner :is(.lp-top, .lp-save-actions, .as-top) button:not(.lp-primary):is(:enabled:hover, [aria-pressed="true"]) {
+  background: var(--color-brand-selected);
+}
+.lp-save-actions a {
+  color: var(--lp-accent);
+}
 .lesson-planner .lp-primary {
-  background: var(--lp-blue);
-  color: white;
-  border-color: var(--lp-blue);
+  background: var(--color-brand);
+  color: var(--color-brand-navy);
+  border-color: var(--color-brand);
   font-weight: 650;
 }
 .lesson-planner .lp-primary:hover:not(:disabled) {
-  background: #174bbf;
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+.lesson-planner :is(.lp-top, .lp-save-actions, .as-top) button:disabled,
+.lesson-planner .lp-primary:disabled {
+  opacity: 1;
+  background: #f1f5f9;
+  color: #475467;
+  border-color: var(--lp-border);
 }
 .lp-unsaved {
-  color: #b07922;
+  color: #92400e;
 }
 .lp-muted,
 .lp-hint {
-  color: #8090a6;
+  color: #526078;
   line-height: 1.6;
   font-weight: 400;
 }
@@ -506,7 +526,7 @@
 .lp-palette small {
   display: block;
   font-size: 10px;
-  color: #8490a2;
+  color: #526078;
   margin-top: 3px;
 }
 .lp-palette > button > span:last-child {
@@ -546,15 +566,15 @@
 }
 .lesson-planner .lp-template {
   width: 100%;
-  border: 1px dashed #adc3e9;
-  color: var(--lp-blue);
+  border: 1px dashed var(--teacher-control);
+  color: var(--lp-accent);
   font-size: 11px;
   margin-top: 16px;
   padding: 12px 6px;
 }
 .lp-library-link {
   display: block;
-  color: var(--lp-blue);
+  color: var(--lp-accent);
   font-size: 12px;
   text-decoration: underline;
   margin-top: 18px;
@@ -587,8 +607,8 @@
   margin-top: 5px;
 }
 .lesson-planner .lp-saved .lp-current {
-  background: #eef4ff;
-  color: var(--lp-blue);
+  background: var(--color-brand-selected);
+  color: var(--lp-accent);
 }
 .lp-settings {
   background: #fff;
@@ -638,14 +658,14 @@
   border-radius: 14px;
   padding: 50px 20px;
   margin: 20px 0;
-  color: #7f91a9;
+  color: #526078;
 }
 .lp-empty > span {
   font-size: 34px;
-  color: #a9bcda;
+  color: var(--color-brand-ink);
 }
 .lp-empty h2 {
-  color: #496483;
+  color: var(--color-brand-navy);
   margin: 10px 0;
   font-size: 18px;
 }
@@ -654,7 +674,7 @@
   margin-bottom: 20px;
 }
 .lp-empty button {
-  color: var(--lp-blue);
+  color: var(--lp-accent);
 }
 .lp-block {
   background: #fff;
@@ -663,8 +683,8 @@
   box-shadow: 0 2px 5px #263c5804;
 }
 .lp-block-active {
-  border-color: #91b2f1;
-  box-shadow: 0 0 0 3px #dbe8ff60;
+  border-color: var(--color-brand-hover);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
 }
 .lp-block > header {
   display: flex;
@@ -728,7 +748,7 @@
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  accent-color: var(--lp-blue);
+  accent-color: var(--color-brand);
 }
 .lp-option-edit button {
   padding: 6px 9px;
@@ -742,14 +762,14 @@
 }
 .lp-block-fields fieldset > button {
   font-size: 11px;
-  color: var(--lp-blue);
+  color: var(--lp-accent);
 }
 .lp-drop-zone {
   height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #7194d1;
+  color: var(--color-brand-ink);
   transition: height 0.15s;
 }
 .lp-drop-zone > span {
@@ -759,8 +779,8 @@
 }
 .lp-dragging .lp-drop-zone {
   height: 52px;
-  border: 1px dashed #aac2ec;
-  background: #edf4ff;
+  border: 1px dashed var(--color-brand-border);
+  background: var(--color-brand-soft);
   border-radius: 10px;
   margin: 8px 0;
 }
@@ -783,7 +803,7 @@
 .lesson-planner .lp-drop-last button {
   border: 0;
   background: transparent;
-  color: var(--lp-blue);
+  color: var(--lp-accent);
   font-size: 12px;
 }
 .lp-footer {
@@ -871,7 +891,7 @@
   margin: 15px 0;
 }
 .lp-play-block a {
-  color: var(--lp-blue);
+  color: var(--lp-accent);
   text-decoration: underline;
   font-size: 12px;
 }
@@ -893,7 +913,7 @@
 }
 .lp-choice input {
   width: 18px;
-  accent-color: var(--lp-blue);
+  accent-color: var(--color-brand);
 }
 .lp-choice span {
   color: #8a9bb4;
@@ -904,8 +924,8 @@
   margin-top: 20px;
 }
 .lp-game-actions button:first-child {
-  color: var(--lp-blue);
-  background: #eef4ff;
+  color: var(--lp-accent);
+  background: var(--color-brand-soft);
 }
 .lp-good {
   color: #18845d !important;
@@ -950,9 +970,9 @@
   margin-top: 6px;
 }
 .lesson-planner .lp-selected {
-  border-color: #8daef4;
-  background: #edf3ff;
-  box-shadow: 0 0 0 2px #b4ccfa60;
+  border-color: var(--color-brand-hover);
+  background: var(--color-brand-selected);
+  box-shadow: 0 0 0 2px var(--color-brand-focus);
 }
 .lp-order {
   display: grid;
@@ -1008,7 +1028,7 @@
   position: fixed;
   inset: 0;
   background: #1f355f66;
-  backdrop-filter: blur(3px);
+
   z-index: 120;
   display: grid;
   place-items: center;

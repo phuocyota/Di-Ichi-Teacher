@@ -327,3 +327,60 @@ it('shows an empty AI description message from the list', async () => {
   const dialog = await screen.findByRole('dialog', { name: 'Mô tả AI' })
   expect(within(dialog).getByText('Chưa có mô tả AI cho bài giảng này.')).toBeVisible()
 })
+
+it('shares and revokes from the server list and keeps failures visible', async () => {
+  manager = true
+  records = [{ ...lesson, canEdit: true }]
+  const base = libraryRequest.getMockImplementation()
+  const result = shared => ({ teachers: [{ id: 't1', name: 'Mai', code: 'GV01', shared }] })
+  libraryRequest.mockImplementation((path, opts) => path.startsWith('/lesson-1/shares') ? Promise.resolve(result(opts.method === 'POST')) : base(path, opts))
+  render(<LessonLibrary />)
+  fireEvent.click(await screen.findByText('Bài giảng của tôi'))
+  fireEvent.click(await screen.findByText('Chia sẻ'))
+  const dialog = within(screen.getByRole('dialog', { name: 'Chia sẻ bài giảng' }))
+  await dialog.findByText(/Mai · GV01/)
+  libraryRequest.mockRejectedValueOnce(new Error('Lỗi chia sẻ'))
+  fireEvent.click(dialog.getByText('Chia sẻ'))
+  expect(await dialog.findByRole('alert')).toHaveTextContent('Lỗi chia sẻ')
+  expect(dialog.queryByText('Đã chia sẻ')).toBeNull()
+  fireEvent.click(dialog.getByText('Chia sẻ'))
+  await dialog.findByText('Đã chia sẻ')
+  expect(libraryRequest).toHaveBeenCalledWith('/lesson-1/shares', expect.objectContaining({method:'POST',body:{teacherId:'t1'}}))
+  fireEvent.click(dialog.getByText('Thu hồi'))
+  await dialog.findByText('Chia sẻ')
+  expect(libraryRequest).toHaveBeenCalledWith('/lesson-1/shares/t1', expect.objectContaining({method:'DELETE'}))
+  expect(dialog.queryByText('Đã chia sẻ')).toBeNull()
+})
+
+it('keeps directly shared drafts read-only even for teachers who can create', async () => {
+  manager = true
+  records = [{ ...lesson, status:'draft', canEdit:false }]
+  render(<LessonLibrary />)
+  const card = await screen.findByRole('button', {name:/Phân số/})
+  libraryRequest.mockResolvedValueOnce(records[0])
+  fireEvent.click(card)
+  const dialog = within(await screen.findByRole('dialog', {name:'Chi tiết bài giảng'}))
+  expect(dialog.getByText('Xem')).toBeEnabled()
+  expect(dialog.getByText('Tải về')).toBeEnabled()
+  expect(screen.queryByText('Chia sẻ')).toBeNull()
+  expect(dialog.queryByText('Lưu thay đổi')).toBeNull()
+  fireEvent.click(dialog.getByLabelText('Đóng'))
+  fireEvent.click(screen.getByText('Bài giảng của tôi'))
+  await screen.findByText('Phân số')
+  expect(screen.queryByText('Chia sẻ')).toBeNull()
+})
+
+it('opens sharing from a saved lecture and searches by teacher code', async () => {
+  manager = true
+  records = [{ ...lesson, canEdit: true }]
+  render(<LessonLibrary />)
+  fireEvent.click(await screen.findByRole('button', {name:/Phân số/}))
+  const edit = within(await screen.findByRole('dialog', {name:'Quản lý bài giảng'}))
+  libraryRequest.mockResolvedValueOnce({teachers:[{id:'a',name:'Mai',code:'GV01'},{id:'b',name:'Lan',code:'GV02'}]})
+  fireEvent.click(edit.getByText('Chia sẻ'))
+  const dialog = within(screen.getByRole('dialog', {name:'Chia sẻ bài giảng'}))
+  await dialog.findByText(/Mai · GV01/)
+  fireEvent.change(dialog.getByRole('searchbox'), {target:{value:'gv02'}})
+  expect(dialog.queryByText(/Mai · GV01/)).toBeNull()
+  expect(dialog.getByText(/Lan · GV02/)).toBeVisible()
+})

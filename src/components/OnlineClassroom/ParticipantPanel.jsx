@@ -38,14 +38,14 @@ export const ParticipantPanel = ({ participants, raisedHands, saving, onPermissi
                   {kickBan && removed ? 'Đã mời ra' : participant.connected ? 'Đang trong lớp' : 'Chưa vào lớp'}
                 </p>
               </div>
-              {raised && <Hand className="h-5 w-5 text-orange-400" aria-label="Đang giơ tay" />}
+              {raised && <Hand className="h-5 w-5 text-brand" aria-label="Đang giơ tay" />}
             </div>
             {raised && participant.identity && !removed && !permissions.canUseMic && onGrantMic && (
               <button
                 type="button"
                 disabled={saving.has(`${participant.studentId}:canUseMic`)}
                 onClick={() => onGrantMic(participant)}
-                className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl bg-orange-500 px-2 py-2 text-xs font-bold text-white disabled:opacity-40"
+                className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl bg-brand text-brand-navy enabled:hover:bg-brand-hover disabled:bg-slate-200 disabled:text-slate-700 px-2 py-2 text-xs font-bold"
               >
                 <Mic className="h-3.5 w-3.5" aria-hidden="true" /> Cho phát biểu
               </button>
@@ -61,14 +61,14 @@ export const ParticipantPanel = ({ participants, raisedHands, saving, onPermissi
                     title={`${label}: ${enabled ? 'đang cho phép' : 'đang chặn'}`}
                     disabled={!participant.identity || removed || saving.has(`${participant.studentId}:${key}`)}
                     onClick={() => onPermission(participant, key, !enabled)}
-                    className={`flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-bold disabled:opacity-40 ${enabled ? 'bg-orange-500 text-white' : 'bg-slate-700 text-slate-300 line-through decoration-slate-400'}`}
+                    className={`flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-bold ${enabled ? 'bg-brand text-brand-navy enabled:hover:bg-brand-hover disabled:bg-slate-200 disabled:text-slate-700' : 'bg-slate-700 text-slate-300 line-through decoration-slate-400 disabled:opacity-40'}`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}
                   </button>
                 )
               })}
             </div>
-            {kickBan && removed && <button type="button" disabled={Boolean(readmitting)} onClick={() => onReadmit(participant)} className="mt-3 rounded-xl bg-orange-600 px-3 py-2 text-sm font-bold disabled:opacity-50">Cho vào lại</button>}
+            {kickBan && removed && <button type="button" disabled={Boolean(readmitting)} onClick={() => onReadmit(participant)} className="mt-3 rounded-xl bg-brand text-brand-navy enabled:hover:bg-brand-hover disabled:bg-slate-200 disabled:text-slate-700 px-3 py-2 text-sm font-bold">Cho vào lại</button>}
             {participant.identity && participant.connected && (
               <button type="button" disabled={kicking.has(participant.identity)} onClick={() => onKick(participant)} className="mt-3 w-full rounded-xl bg-red-500/15 px-2 py-2 text-xs font-bold text-red-300 disabled:opacity-40">
                 {kicking.has(participant.identity) ? 'Đang mời ra...' : 'Mời ra khỏi lớp'}

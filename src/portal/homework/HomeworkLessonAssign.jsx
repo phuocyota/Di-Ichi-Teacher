@@ -1,3 +1,4 @@
+import { date } from "../formatDate.js";
 import React, { useState } from "react";
 import { portalRequest } from "../../services/portalApi.js";
 import { usePortal } from "../portalStore.js";
@@ -114,7 +115,7 @@ export default function HomeworkLessonAssign() {
                   )
                   .map((s) => (
                     <option key={s.id} value={s.id}>
-                      {new Date(s.startAt).toLocaleString("vi-VN")}
+                      {date(s.startAt)}
                     </option>
                   ))}
               </select>

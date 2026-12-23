@@ -1,6 +1,8 @@
 import React from "react";
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { PortalScreen } from "./PortalScreen.jsx";
+import { fireEvent, act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SECTION_LOADERS } from "./portalLoaders.js";
 import { PortalProvider } from "./PortalContext.jsx";
@@ -57,6 +59,8 @@ afterEach(() => {
 
 function Counts() {
   const { data } = usePortal();
+  const ready = usePortalSections(["schedules", "notifications"]);
+  if (!ready) return <p role="status">Đang tải dữ liệu…</p>;
   return <p>counts:{data.schedules.length},{data.notifications.length}</p>;
 }
 
@@ -84,8 +88,12 @@ it.each(["initial", "realtime"])(
       : [resolveRealtime, resolveInitial];
 
     await act(async () => early());
-    expect(screen.getByRole("status")).toHaveTextContent("Đang tải dữ liệu");
-    expect(screen.queryByText(/counts:/)).toBeNull();
+    if (first === "initial") {
+      expect(screen.getByRole("status")).toHaveTextContent("Đang tải dữ liệu");
+      expect(screen.queryByText(/counts:/)).toBeNull();
+    } else {
+      expect(screen.getByText("counts:1,1")).toBeInTheDocument();
+    }
 
     await act(async () => late());
     const counts = screen.getByText("counts:1,1");
@@ -187,4 +195,71 @@ describe("portalSections", () => {
     expect(merged.files.map((f) => f.id)).toEqual(["f1", "f2"]);
     expect(mergeSnapshot(current, next, [], { base: false }).classes).toEqual([]);
   });
+});
+
+describe("Danh sách học sinh theo lớp", () => {
+  async function openClass(fail) {
+    const get = api.get.getMockImplementation();
+    api.get.mockImplementation(async (path, options) => {
+      if (path === "/document" && fail === path) return new Promise(() => {});
+      if (path === "/student") {
+        if (fail === path) {
+          fail = null;
+          throw new Error("offline");
+        }
+        return { total: 1, data: [{ id: "s1", name: "Nguyễn An" }] };
+      }
+      if (path === "/enrollment")
+        return { total: 1, data: [{ id: "e1", classId: "class-1", studentId: "s1", isCurrent: fail !== "empty" }] };
+      return get(path, options);
+    });
+    if (fail === "/records")
+      portal.request.mockImplementation(async (path) => {
+        if (path === "/records") throw new Error("offline");
+        return profile;
+      });
+    render(<MemoryRouter><PortalProvider><PortalScreen mode="classes" /></PortalProvider></MemoryRouter>);
+    fireEvent.click(await screen.findByText("Xem lớp"));
+  }
+
+  it.each(["/records", "/document"])("vẫn hiện học sinh khi không tải được %s", async (path) => {
+    await openClass(path);
+    expect(await screen.findByText("Nguyễn An")).toBeVisible();
+    fireEvent.click(screen.getByText("Tài liệu"));
+    if (path === "/records") expect(await screen.findByRole("alert")).toHaveTextContent("hồ sơ học tập");
+    else expect(await screen.findByRole("status")).toHaveTextContent("Đang tải dữ liệu");
+  });
+
+  it("báo lỗi học sinh và tải lại đúng phần bị lỗi", async () => {
+    await openClass("/student");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không thể tải học sinh.");
+    expect(screen.queryByText(/Lớp chưa có học sinh/)).toBeNull();
+    vi.clearAllMocks();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(await screen.findByText("Nguyễn An")).toBeVisible();
+    expect(routes()).toEqual(["/student"]);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("chỉ báo trống khi không có ghi danh hiện tại", async () => {
+    await openClass("empty");
+    expect(await screen.findByText("Lớp chưa có học sinh đang ghi danh.")).toBeVisible();
+  });
+});
+
+it("giữ cảnh báo đã lưu khi phần tải lại bị lỗi trước khi profile trả về", async () => {
+  function Save() {
+    const { act } = usePortal();
+    return <button onClick={() => act("/save", { method: "POST" })}>Lưu</button>;
+  }
+  render(<PortalProvider><Save /></PortalProvider>);
+  const save = await screen.findByText("Lưu");
+  const base = Promise.withResolvers();
+  portal.request.mockImplementation((path) => path === "/profile" ? base.promise : Promise.resolve({}));
+  vi.spyOn(SECTION_LOADERS, "students").mockRejectedValueOnce(new Error("offline"));
+  fireEvent.click(save);
+  const message = await screen.findByText(/Đã lưu, nhưng chưa tải lại được dữ liệu/);
+  await act(async () => base.resolve(profile));
+  expect(message).toBeVisible();
+  expect(screen.queryByText("Đã lưu thành công")).toBeNull();
 });

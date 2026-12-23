@@ -1,3 +1,4 @@
+import { Filters, LessonDetail } from "./Review.jsx";
 import React, { useEffect, useState } from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { Link, useParams } from "../../routes/localizedRouter.jsx";
@@ -22,7 +23,7 @@ const colors = {
   incorrect: "#dc2626",
   unanswered: "#94a3b8",
 };
-const date = (value) => (value ? new Date(value).toLocaleString("vi-VN") : "—");
+import { date } from "../formatDate.js";
 function Breakdown({ title, groups, total }) {
   return (
     <section className="portal-card">
@@ -156,52 +157,126 @@ export default function HomeworkLessonReport() {
             Điểm tạm tính khi chưa làm hết bài; điểm = số câu đúng / tổng câu ×
             100.
           </p>
-          <div className="portal-table">
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "Mã học viên",
-                    "Học viên",
-                    "Trạng thái chuẩn bị",
-                    "Lần xem đầu",
-                    "Đã làm / Tổng câu",
-                    "Đúng",
-                    "Sai",
-                    "Điểm tự chấm",
-                    "Lần trả lời gần nhất",
-                  ].map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((row) => (
-                  <tr key={row.studentId}>
-                    <td data-i18n-skip>{row.code}</td>
-                    <td data-i18n-skip>{row.name}</td>
-                    <td>{labels[row.state]}</td>
-                    <td>{date(row.firstViewedAt)}</td>
-                    <td>
-                      {row.answered}/{row.total}
-                    </td>
-                    <td>{row.correct}</td>
-                    <td>{row.incorrect}</td>
-                    <td>
-                      {row.score ?? "—"}
-                      {row.score != null && row.answered < row.total && (
-                        <span> · Tạm tính</span>
-                      )}
-                    </td>
-                    <td>{date(row.lastAnsweredAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ReportRows key={homeworkId} data={data} homeworkId={homeworkId} />
           {!data.items.length && <p>Chưa có học viên</p>}
         </>
       )}
     </section>
+  );
+}
+
+function ReportRows({ data, homeworkId }) {
+  const [filter, setFilter] = useState("Tất cả");
+  const [selected, setSelected] = useState(null);
+  const group = (row) =>
+    row.state === "completed"
+      ? "Đã làm"
+      : row.state === "in_progress"
+      ? "Đang làm"
+      : "Chưa làm";
+  const rows = data.items.filter(
+    (row) => filter === "Tất cả" || group(row) === filter,
+  );
+  return (
+    <>
+      <Filters
+        labels={["Đã làm", "Đang làm", "Chưa làm"]}
+        states={data.items.map(group)}
+        value={filter}
+        onChange={(v) => {
+          setFilter(v);
+          setSelected(null);
+        }}
+      />
+      <div className="portal-table">
+        <table>
+          <thead>
+            <tr>
+              {[
+                "Mã học viên",
+                "Học viên",
+                "Trạng thái chuẩn bị",
+                "Lần xem đầu",
+                "Đã làm / Tổng câu",
+                "Đúng",
+                "Sai",
+                "Điểm tự chấm",
+                "Lần trả lời gần nhất",
+                "Bài làm",
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <React.Fragment key={row.studentId}>
+                <tr>
+                  <td data-i18n-skip>{row.code}</td>
+                  <td data-i18n-skip>{row.name}</td>
+                  <td>{labels[row.state]}</td>
+                  <td>
+                    <span className="work-mobile-label">Lần xem đầu</span>
+                    {date(row.firstViewedAt)}
+                  </td>
+                  <td>
+                    <span className="work-mobile-label">Đã làm / Tổng câu</span>
+                    {row.answered}/{row.total}
+                  </td>
+                  <td>
+                    <span className="work-mobile-label">Đúng</span>
+                    {row.correct}
+                  </td>
+                  <td>
+                    <span className="work-mobile-label">Sai</span>
+                    {row.incorrect}
+                  </td>
+                  <td>
+                    <span className="work-mobile-label">Điểm tự chấm</span>
+                    {row.score ?? "—"}
+                    {row.score != null && row.answered < row.total && (
+                      <span> · Tạm tính</span>
+                    )}
+                  </td>
+                  <td>
+                    <span className="work-mobile-label">
+                      Lần trả lời gần nhất
+                    </span>
+                    {date(row.lastAnsweredAt)}
+                  </td>
+                  <td>
+                    <button
+                      aria-expanded={selected === row.studentId}
+                      onClick={() =>
+                        setSelected(
+                          selected === row.studentId ? null : row.studentId,
+                        )
+                      }
+                    >
+                      {selected === row.studentId
+                        ? "Ẩn bài làm"
+                        : "Xem bài làm"}
+                    </button>
+                  </td>
+                </tr>
+                {selected === row.studentId && (
+                  <tr>
+                    <td colSpan={10}>
+                      <div className="work-report-detail">
+                        <LessonDetail
+                          homeworkId={homeworkId}
+                          studentId={row.studentId}
+                          asOf={data.asOf}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

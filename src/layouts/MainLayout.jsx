@@ -1,7 +1,6 @@
 import React from "react";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Header } from "../components/Layout/Header.jsx";
 import { Sidebar } from "../components/Layout/Sidebar.jsx";
 import { PortalProvider } from "../portal/PortalContext.jsx";
@@ -19,14 +18,9 @@ export const MainLayout = () => {
         <div className="lg:pl-72">
           <Header onMenu={() => setMenuOpen(true)} />
           <main id="teacher-main" tabIndex={-1} className="teacher-content">
-            <motion.div
-              className="mx-auto max-w-[1600px] space-y-5"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-            >
+            <div className="mx-auto max-w-[1600px] space-y-5">
               <Outlet />
-            </motion.div>
+            </div>
           </main>
         </div>
       </div>

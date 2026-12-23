@@ -17,15 +17,42 @@ import {
   sectionsForChange,
 } from "./portalSections.js";
 import { SECTION_LOADERS, loadBase } from "./portalLoaders.js";
+const sectionMessages = {
+  students: "Không thể tải học sinh.",
+  enrollments: "Không thể tải ghi danh.",
+  records: "Không thể tải hồ sơ học tập.",
+  documents: "Không thể tải tài liệu.",
+  courses: "Không thể tải khóa học.",
+  homework: "Không thể tải bài tập.",
+  submissions: "Không thể tải bài nộp.",
+  scores: "Không thể tải điểm số.",
+  schedules: "Không thể tải lịch giảng dạy.",
+  notifications: "Không thể tải thông báo.",
+  certificates: "Không thể tải chứng chỉ.",
+};
+
 export function PortalProvider({ children }) {
   const realtimeStatus = useUpdatesConnection();
   const [data, setData] = useState(null);
+  const [baseError, setBaseError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [sectionErrors, setSectionErrors] = useState({});
+  const clearSectionError = useCallback((section) => {
+    setSectionErrors((errors) => {
+      if (!errors[section]) return errors;
+      const next = { ...errors };
+      delete next[section];
+      return next;
+    });
+  }, []);
+  const basePending = useRef(null);
   const lock = useRef(false);
   // Mỗi màn đăng ký phần snapshot nó hiển thị; chỉ các phần đang được dùng mới được tải/tải lại.
-  const consumers = useRef(new Map(LAYOUT_SECTIONS.map((section) => [section, 1])));
+  const consumers = useRef(
+    new Map(LAYOUT_SECTIONS.map((section) => [section, 1])),
+  );
   const revision = useRef(0);
   const sectionRevision = useRef(new Map());
   const baseRevision = useRef(0);
@@ -39,38 +66,63 @@ export function PortalProvider({ children }) {
       const list = [...new Set(sections)].sort();
       const request = ++revision.current;
       list.forEach((section) => sectionRevision.current.set(section, request));
-      const loadingBase = withBase || !dataRef.current;
-      try {
-        const [baseData, ...parts] = await Promise.all([
-          loadingBase ? loadBase(signal) : null,
-          ...list.map((section) => SECTION_LOADERS[section](signal)),
-        ]);
-        const next = {
-          profile: baseData?.profile ?? dataRef.current?.profile,
-          classes: baseData?.classes ?? dataRef.current?.classes,
-          files: parts.flatMap((part) => part.files ?? []),
-        };
-        for (const part of parts)
-          for (const [key, value] of Object.entries(part))
-            if (key !== "files") next[key] = value;
-        validateSnapshot(next, list);
-        // Bỏ phần đã có yêu cầu mới hơn đang chạy để phản hồi cũ không đè dữ liệu mới.
-        const fresh = list.filter(
-          (section) => sectionRevision.current.get(section) === request,
-        );
-        const base = loadingBase && request > baseRevision.current;
-        if (base) baseRevision.current = request;
-        setData((current) => mergeSnapshot(current, next, fresh, { base }));
+      if (withBase || (!dataRef.current && !basePending.current)) {
+        baseRevision.current = request;
+        setBaseError("");
         setError("");
-      } catch (e) {
-        if (!signal?.aborted) {
-          const message = e.response?.data?.message ?? e.message;
-          setError(Array.isArray(message) ? message.join("; ") : message);
-        }
-        throw e;
+        basePending.current = loadBase(signal)
+          .then((base) => {
+            validateSnapshot(base, []);
+            if (!signal?.aborted && baseRevision.current === request) {
+              setData((current) => mergeSnapshot(current, base, []));
+            }
+            return base;
+          })
+          .catch((e) => {
+            if (!signal?.aborted && baseRevision.current === request) {
+              const message = e.response?.data?.message ?? e.message;
+              setBaseError(
+                Array.isArray(message) ? message.join("; ") : message,
+              );
+            }
+            throw e;
+          })
+          .finally(() => {
+            if (baseRevision.current === request) basePending.current = null;
+          });
       }
+      // Các lần đồng bộ đến trước profile dùng chung yêu cầu nền đang chạy.
+      const base = withBase || !dataRef.current ? basePending.current : null;
+      const initialBase =
+        !dataRef.current && base ? base.catch(() => null) : null;
+      const tasks = list.map(async (section) => {
+        const fresh = () =>
+          !signal?.aborted && sectionRevision.current.get(section) === request;
+        try {
+          const part = await SECTION_LOADERS[section](signal);
+          const snapshot = dataRef.current ?? (await initialBase);
+          if (!fresh() || !snapshot) return;
+          validateSnapshot(
+            { profile: snapshot.profile, classes: snapshot.classes, ...part },
+            [section],
+          );
+          setData((current) =>
+            mergeSnapshot(current, part, [section], { base: false }),
+          );
+          clearSectionError(section);
+        } catch (e) {
+          if (!fresh()) return;
+          setSectionErrors((errors) => ({
+            ...errors,
+            [section]: sectionMessages[section],
+          }));
+          throw e;
+        }
+      });
+      // Chỉ chờ chung để báo kết quả reload cho act. Mỗi phần tự cập nhật ngay khi sẵn sàng.
+      await Promise.all([base, ...tasks]);
     },
-    [],
+    [clearSectionError],
   );
   const reload = useCallback(
     (signal) => fetchSections(activeSections(), { signal, base: true }),
@@ -90,11 +142,15 @@ export function PortalProvider({ children }) {
         for (const section of sections) {
           const count = (consumers.current.get(section) ?? 1) - 1;
           if (count > 0) consumers.current.set(section, count);
-          else consumers.current.delete(section);
+          else {
+            consumers.current.delete(section);
+            sectionRevision.current.delete(section);
+            clearSectionError(section);
+          }
         }
       };
     },
-    [fetchSections],
+    [fetchSections, clearSectionError],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -158,6 +214,7 @@ export function PortalProvider({ children }) {
         download,
         reload,
         register,
+        sectionErrors,
         setError,
         realtimeStatus,
       }}
@@ -170,9 +227,9 @@ export function PortalProvider({ children }) {
               ? "Đang kết nối đồng bộ…"
               : "Đang kết nối lại · Tạm cập nhật mỗi 30 giây"}
         </p>
-        {error && (
+        {(error || baseError) && (
           <div role="alert" className="portal-error">
-            {error}{" "}
+            {error || baseError}{" "}
             <button onClick={() => reload().catch(() => {})}>Thử lại</button>
             <button
               onClick={() => {
@@ -184,11 +241,26 @@ export function PortalProvider({ children }) {
             </button>
           </div>
         )}
+        {data &&
+          Object.keys(sectionErrors)
+            .filter((key) => sectionErrors[key] && consumers.current.has(key))
+            .map((key) => (
+              <div key={key} role="alert" className="portal-error">
+                {sectionErrors[key]}{" "}
+                <button
+                  id={`error-${key}`}
+                  onClick={() => fetchSections([key]).catch(() => {})}
+                >
+                  Thử lại
+                </button>
+              </div>
+            ))}
         {notice && <div className="portal-notice">{notice}</div>}
       </div>
-      {data && LAYOUT_SECTIONS.every((section) => Array.isArray(data[section]))
+      {data
         ? children
-        : !error && (
+        : !error &&
+          !baseError && (
             <p className="portal-loading" role="status">
               Đang tải dữ liệu…
             </p>

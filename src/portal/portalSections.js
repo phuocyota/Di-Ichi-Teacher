@@ -38,7 +38,7 @@ export function sectionsForMode(mode, teacher) {
     classes: classView,
     courses: classView,
     schedules: ["schedules", "records", ...CLASS_VIEW],
-    homework: ["homework", "submissions", "records", ...CLASS_VIEW],
+    homework: ["homework", "submissions", "records", "schedules", ...CLASS_VIEW],
     grading: ["homework", "submissions", "records", ...CLASS_VIEW],
     progress: ["scores", "homework", "submissions", "records", ...CLASS_VIEW],
     certificates: ["certificates"],

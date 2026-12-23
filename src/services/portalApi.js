@@ -53,11 +53,13 @@ export async function portalRequest(
     const payload = await response.json().catch(() => null);
     if (!response.ok || payload?.success === false) {
       const message = payload?.error?.message || payload?.message;
-      throw new Error(
+      const error = new Error(
         Array.isArray(message)
           ? message.join("; ")
           : message || "Không thể kết nối máy chủ",
       );
+      error.status = response.status;
+      throw error;
     }
     if (payload == null)
       throw new Error("Máy chủ trả về dữ liệu không đúng định dạng");

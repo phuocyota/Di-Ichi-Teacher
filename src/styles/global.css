@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+@theme static {
+  --color-brand: #fac800;
+  --color-brand-hover: #edb200;
+  --color-brand-navy: #07142b;
+  --color-brand-ink: #874b00;
+  --color-brand-soft: #fefce8;
+  --color-brand-selected: #fef9c2;
+  --color-brand-border: #ffe02a;
+  --color-brand-focus: rgb(237 178 0 / 45%);
+}
+
+@layer base {
+  :where(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--color-brand);
+  }
+
+  :where(button, a, input, select, textarea):where(:not(.outline-none)):focus-visible {
+    outline: 2px solid var(--color-brand-hover);
+    box-shadow: 0 0 0 4px var(--color-brand-focus);
+  }
+}
+
 :root {
   font-family:
     Inter,
@@ -9,8 +31,8 @@
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
-  color: #1f2937;
-  background: var(--teacher-canvas, #f4f7fb);
+  color: #334155;
+  background: var(--teacher-canvas, #f8fafc);
 }
 
 * {
@@ -21,18 +43,21 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: var(--teacher-canvas, #f4f7fb);
+  background: var(--teacher-canvas, #f8fafc);
 }
 
 .fc {
-  --fc-border-color: #fed7aa;
-  --fc-button-bg-color: #ea580c;
-  --fc-button-border-color: #ea580c;
-  --fc-button-hover-bg-color: #c2410c;
-  --fc-button-hover-border-color: #c2410c;
+  --fc-border-color: #e2e8f0;
+  --fc-button-text-color: var(--color-brand-navy);
+  --fc-button-active-bg-color: var(--color-brand-hover);
+  --fc-button-active-border-color: var(--color-brand-hover);
+  --fc-button-bg-color: white;
+  --fc-button-border-color: #cbd5e1;
+  --fc-button-hover-bg-color: var(--color-brand-soft);
+  --fc-button-hover-border-color: var(--color-brand-hover);
   --fc-event-bg-color: #fb923c;
   --fc-event-border-color: #fb923c;
-  --fc-today-bg-color: #ffedd5;
+  --fc-today-bg-color: var(--color-brand-soft);
   font-size: 0.875rem;
 }
 
@@ -42,20 +67,33 @@ body {
 }
 
 .fc .fc-toolbar-title {
-  color: #0f172a;
+  color: var(--color-brand-navy);
   font-size: 1.25rem;
-  font-weight: 900;
+  font-weight: 650;
 }
 
 .fc .fc-button {
   border-radius: 0.875rem;
-  font-weight: 800;
+  font-weight: 600;
   box-shadow: none;
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background: #9a3412;
-  border-color: #9a3412;
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+
+.fc .fc-button-primary:disabled {
+  opacity: 1;
+  color: #475569;
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.fc .fc-button-primary:focus,
+.fc .fc-button-primary:not(:disabled):is(:active, .fc-button-active):focus {
+  border-color: var(--color-brand-ink);
+  box-shadow: 0 0 0 3px var(--color-brand-focus);
 }
 
 .fc .fc-timegrid-slot {
@@ -65,12 +103,18 @@ body {
 .fc .fc-event {
   border-radius: 0.875rem;
   border: 0;
-  box-shadow: 0 10px 18px rgba(251, 146, 60, 0.2);
+  box-shadow: none;
   cursor: pointer;
 }
 
 .fc .fc-daygrid-day-number,
 .fc .fc-col-header-cell-cushion {
   color: #334155;
-  font-weight: 800;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-status button, .lesson-library .ll-card {
+    transition: none;
+  }
 }

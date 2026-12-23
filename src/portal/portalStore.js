@@ -4,9 +4,9 @@ export const usePortal = () => useContext(PortalContext);
 
 /**
  * Màn hình khai báo phần snapshot nó cần; provider chỉ tải và đồng bộ các phần đang được dùng.
- * Trả về true khi mọi phần đã có dữ liệu.
+ * Đăng ký toàn bộ màn, chỉ chờ các phần cần cho tab đang mở.
  */
-export function usePortalSections(sections) {
+export function usePortalSections(sections, required = sections) {
   const portal = usePortal();
   const key = [...new Set(sections)].sort().join(",");
   const register = portal?.register;
@@ -16,8 +16,8 @@ export function usePortalSections(sections) {
   );
   return Boolean(
     portal?.data &&
-      (key ? key.split(",") : []).every(
-        (section) => portal.data[section] !== undefined,
+      required.every(
+        (section) => !portal.sectionErrors?.[section] && portal.data[section] !== undefined,
       ),
   );
 }

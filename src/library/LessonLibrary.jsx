@@ -1,3 +1,4 @@
+import ShareDialog from './ShareDialog.jsx'
 import { useResourceUpdates } from '../services/realtime.js';
 import React, { useEffect, useRef, useState } from 'react'
 import { libraryRequest } from '../services/libraryApi.js'
@@ -16,9 +17,10 @@ export default function LessonLibrary({ manage = false }) {
   const [actionError, setActionError] = useState('')
   const [preview, setPreview] = useState(null), [notice, setNotice] = useState(''), [confirmDelete, setConfirmDelete] = useState(null)
   const [uploadProgress, setUploadProgress] = useState(null), [needsAssetReload, setNeedsAssetReload] = useState(false)
+  const [sharing, setSharing] = useState(null)
   const [aiPreview, setAiPreview] = useState(null)
   const previewUrl = useRef(null), serial = useRef(0), actionLock = useRef(false)
-  useResourceUpdates(() => setRevision(v => v + 1), ['lesson-library', 'class', 'class-staff', 'enrollment'], !form && !preview && !busy);
+  useResourceUpdates(() => setRevision(v => v + 1), ['lesson-library', 'class', 'class-staff', 'enrollment'], !form && !preview && !busy && !sharing);
   const canManage = manage && options?.canManage
   const canCreate = options?.canCreate
   const canEdit = selected ? selected.canEdit === true : canCreate
@@ -119,7 +121,7 @@ export default function LessonLibrary({ manage = false }) {
     } catch(e) { setActionError(e.message) } finally { setBusy(false) }
   }
   return <section className="lesson-library">
-    <header className="ll-heading"><div><p className="ll-eyebrow">HỌC LIỆU DÙNG CHUNG</p><h1>Thư viện bài giảng</h1><p>{canManage ? 'Quản lý nội dung, xuất bản và cấp quyền theo lớp.' : 'Bài giảng và tài liệu được chia sẻ cho lớp của bạn.'}</p></div>
+    <header className="ll-heading"><div><p className="ll-eyebrow">HỌC LIỆU DÙNG CHUNG</p><h1>Thư viện bài giảng</h1><p>{canManage ? 'Quản lý nội dung, xuất bản và cấp quyền theo lớp.' : 'Bài giảng được chia sẻ trực tiếp với bạn hoặc với lớp của bạn.'}</p></div>
       {canCreate && <button className="ll-primary" disabled={busy} onClick={() => { close(); setForm({ ...blank, classIds: [], audiences: ['TEACHER', 'STUDENT'] }); setQuery(v => ({ ...v, mine: true, status: '', page: 1 })); setFilters(v => ({ ...v, status: '' })); setNotice('') }}>+ Tạo bài giảng PDF</button>}</header>
     {canCreate && <nav className="ll-tabs" aria-label="Danh sách bài giảng">
       <button type="button" aria-pressed={!query.mine} onClick={() => switchTab(false)}>Được chia sẻ</button>
@@ -130,20 +132,23 @@ export default function LessonLibrary({ manage = false }) {
       <label>Môn học<input value={filters.subject} placeholder="Tất cả môn học" onChange={e => setFilters({ ...filters, subject: e.target.value })}/></label>
       <label>Khối lớp<input value={filters.grade} placeholder="Tất cả khối" onChange={e => setFilters({ ...filters, grade: e.target.value })}/></label>
       {(query.mine || canManage) && <label>Trạng thái<select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">Tất cả</option>{Object.entries(statuses).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
-      <button className="ll-primary">Tìm kiếm</button>
+      <button>Tìm kiếm</button>
     </form>
     {notice && <p role="status" className="ll-notice">{notice}</p>}
     {loading ? <p role="status" className="ll-empty">Đang tải thư viện…</p> : error ? <div role="alert" className="ll-error">{error} <button onClick={() => setRevision(v => v + 1)}>Thử lại</button></div> : <>
       <p className="ll-count">{total} bài giảng</p>
-      {!items.length ? <div className="ll-empty"><h2>{query.mine ? 'Bạn chưa tạo bài giảng nào.' : 'Chưa có bài giảng'}</h2><p>{canCreate ? 'Thêm bài giảng đầu tiên hoặc thay đổi bộ lọc.' : 'Nội dung sẽ xuất hiện khi bài giảng được xuất bản và cấp quyền cho lớp của bạn.'}</p></div> :
+      {!items.length ? <div className="ll-empty"><h2>{query.mine ? 'Bạn chưa tạo bài giảng nào.' : 'Chưa có bài giảng'}</h2><p>{query.mine ? 'Thêm bài giảng đầu tiên hoặc thay đổi bộ lọc.' : 'Bài giảng sẽ xuất hiện khi được chia sẻ trực tiếp với bạn hoặc với lớp của bạn.'}</p></div> :
         <div className="ll-grid">{items.map(item => <div className="ll-card-wrap" key={item.id}><button disabled={busy} className="ll-card" onClick={() => open(item)}>
           <div className="ll-cover"><span aria-hidden="true">▤</span><span>{item.subject || 'Bài giảng'}</span></div>
           <div className="ll-card-body"><span className={'ll-badge ll-' + item.status}>{statuses[item.status]}</span><h2>{item.title}</h2><p>{item.description || 'Chưa có mô tả'}</p><div className="ll-tags">{[item.grade, item.topic].filter(Boolean).map((v,i) => <span key={i}>{v}</span>)}</div><small>{item.assets?.length || 0} tệp / liên kết · Xem bài giảng →</small></div>
-        </button><button type="button" className="ll-card-ai" onClick={() => setAiPreview(item)}><span aria-hidden="true">✦</span> Xem mô tả AI</button></div>)}</div>}
+        </button>
+          {query.mine && item.canEdit === true && <button type="button" disabled={busy} onClick={() => setSharing(item)}>Chia sẻ</button>}
+          <button type="button" className="ll-card-ai" onClick={() => setAiPreview(item)}><span aria-hidden="true">✦</span> Xem mô tả AI</button></div>)}</div>}
       {total > 12 && <div className="ll-pages"><button disabled={query.page <= 1} onClick={() => setQuery({ ...query, page: query.page - 1 })}>Trang trước</button><span>Trang {query.page} / {Math.max(1, Math.ceil(total / 12))}</span><button disabled={query.page * 12 >= total} onClick={() => setQuery({ ...query, page: query.page + 1 })}>Trang sau</button></div>}
     </>}
     {form && <div className="ll-overlay"><section className="ll-dialog" role="dialog" aria-modal="true" aria-label={canEdit ? 'Quản lý bài giảng' : 'Chi tiết bài giảng'}>
       <header><h2>{selected ? selected.title : 'Thêm bài giảng'}</h2><button aria-label="Đóng" disabled={busy} onClick={close}>✕</button></header>
+      {selected && canEdit && <button disabled={busy} onClick={() => setSharing(selected)}>Chia sẻ</button>}
       {canEdit && <ol className="ll-steps" aria-label="Các bước tạo bài giảng">
         <li className={selected ? 'll-step-done' : 'll-step-current'}><span aria-hidden="true">1</span><div><strong>Thông tin bài giảng</strong><small>Tên bài, lớp và quyền xem</small></div></li>
         <li className={selected ? 'll-step-current' : ''}><span aria-hidden="true">2</span><div><strong>Tải PDF lên</strong><small>{selected ? 'Có thể chọn nhiều PDF một lần' : 'Lưu bài giảng để tiếp tục'}</small></div></li>
@@ -183,6 +188,7 @@ export default function LessonLibrary({ manage = false }) {
         else { await libraryRequest('/' + selected.id, { method: 'DELETE' }); close() }
       })}>Xác nhận xóa</button></div>}
     </section></div>}
+    {sharing && <ShareDialog key={sharing.id} lesson={sharing} onClose={() => setSharing(null)} />}
     {aiPreview && <div className="ll-overlay" onClick={e => { if (e.target === e.currentTarget) setAiPreview(null) }}><section className="ll-dialog ll-ai-dialog" role="dialog" aria-modal="true" aria-label="Mô tả AI"><header><div><p className="ll-eyebrow">MÔ TẢ AI</p><h2 data-i18n-skip>{aiPreview.title}</h2></div><button aria-label="Đóng mô tả AI" onClick={() => setAiPreview(null)}>✕</button></header>
       {aiPreview.aiDescription?.trim() ? <p className="ll-ai-text" data-i18n-skip>{aiPreview.aiDescription}</p> : <p className="ll-hint">Chưa có mô tả AI cho bài giảng này.</p>}
     </section></div>}

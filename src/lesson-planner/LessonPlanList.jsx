@@ -1,25 +1,16 @@
-import { useResourceUpdates } from '../services/realtime.js';
+import { useResourceUpdates } from "../services/realtime.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "../routes/localizedRouter.jsx";
 import { portalRequest } from "../services/portalApi.js";
 import "./lesson-plan-list.css";
 
-const dateLabel = (raw) => {
-  const date = new Date(raw);
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleString("vi-VN", {
-        timeZone: "Asia/Bangkok",
-        dateStyle: "short",
-        timeStyle: "short",
-      });
-};
-const editorPath = (plan) =>
-  (plan.editorMode === "elearning"
-    ? "/soan-elearning/"
+import { date as dateLabel } from "../portal/formatDate.js";
+const legacyLabel = (plan) =>
+  plan.editorMode === "elearning"
+    ? "Bài e-learning"
     : plan.editorMode === "activity"
-      ? "/tao-hoat-dong/"
-      : "/soan-giao-an/") + plan.id;
+    ? "Hoạt động"
+    : null;
 export default function LessonPlanList() {
   const [data, setData] = useState(null),
     [loading, setLoading] = useState(true),
@@ -32,7 +23,11 @@ export default function LessonPlanList() {
   const [deleting, setDeleting] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState("");
-  useResourceUpdates(() => setRetry(v => v + 1), ['portal','class-staff','class','workspace'], !busy && !deleting);
+  useResourceUpdates(
+    () => setRetry((v) => v + 1),
+    ["portal", "class-staff", "class", "workspace"],
+    !busy && !deleting,
+  );
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -112,7 +107,6 @@ export default function LessonPlanList() {
           </p>
         </div>
         <div className="lpl-create-actions">
-          <Link to="/soan-elearning">Tạo bài e-learning</Link>
           <Link className="lpl-primary" to="/soan-giao-an">
             + Soạn giáo án mới
           </Link>
@@ -248,9 +242,16 @@ export default function LessonPlanList() {
                     {items.map((p) => (
                       <tr key={p.id}>
                         <td>
-                          <Link className="lpl-title" to={editorPath(p)}>
-                            {p.title}
-                          </Link>
+                          {legacyLabel(p) ? (
+                            <span className="lpl-title">{p.title}</span>
+                          ) : (
+                            <Link
+                              className="lpl-title"
+                              to={`/soan-giao-an/${p.id}`}
+                            >
+                              {p.title}
+                            </Link>
+                          )}
                           <small>
                             {[p.subject, p.grade && "Khối " + p.grade]
                               .filter(Boolean)
@@ -289,13 +290,21 @@ export default function LessonPlanList() {
                         </td>
                         <td>
                           <div className="lpl-row-actions">
-                            {p.classId && p.editorMode !== 'elearning' && <Link to={`/giao-an/${p.id}/tien-do`}>Tiến độ học sinh</Link>}
-                            <Link
-                              aria-label={"Mở giáo án " + p.title}
-                              to={editorPath(p)}
-                            >
-                              Mở soạn
-                            </Link>
+                            {p.classId && p.editorMode !== "elearning" && (
+                              <Link to={`/giao-an/${p.id}/tien-do`}>
+                                Tiến độ học sinh
+                              </Link>
+                            )}
+                            {legacyLabel(p) ? (
+                              <span>{legacyLabel(p)}</span>
+                            ) : (
+                              <Link
+                                aria-label={"Mở giáo án " + p.title}
+                                to={`/soan-giao-an/${p.id}`}
+                              >
+                                Mở soạn
+                              </Link>
+                            )}
                             <button
                               className="lpl-danger"
                               disabled={busy}
@@ -331,10 +340,12 @@ export default function LessonPlanList() {
               Giáo án sẽ bị xóa khỏi tài khoản của bạn. Thao tác này không thể
               hoàn tác.
             </p>
-            {deleting.editorMode === "elearning" && (
+            {legacyLabel(deleting) && (
               <p>
-                Bài e-learning đã giao từ bản soạn này cũng sẽ được thu hồi khỏi
-                lớp.
+                {legacyLabel(deleting)}{" "}
+                <span>
+                  đã giao từ bản soạn này cũng sẽ được thu hồi khỏi lớp.
+                </span>
               </p>
             )}
             {error && (

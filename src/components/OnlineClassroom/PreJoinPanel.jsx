@@ -20,7 +20,7 @@ export function PreJoinPanel({ onSubmit, busy, displayName, effects }) {
     </fieldset>
     <EffectsPanel effects={effects} />
     {deviceError && <p role="status">Không truy cập được thiết bị. Bạn vẫn có thể vào lớp chỉ nghe.</p>}
-    <button type="button" disabled={busy} onClick={() => onSubmit({ audioEnabled: false, videoEnabled: false })} className="rounded-xl bg-orange-600 px-4 py-3 font-bold text-white disabled:opacity-50"><Headphones size={18} aria-hidden="true" />Vào không cần mic/camera</button>
+    <button type="button" disabled={busy} onClick={() => onSubmit({ audioEnabled: false, videoEnabled: false })} className="rounded-xl px-4 py-3 font-bold text-white disabled:opacity-50"><Headphones size={18} aria-hidden="true" />Vào không cần mic/camera</button>
       <p className="live-prejoin-note"><ShieldCheck size={16} aria-hidden="true" /> Mic và camera mặc định tắt. Bạn có thể bật khi sẵn sàng.</p>
       {busy && <p role="status" className="live-prejoin-description">Đang kết nối vào lớp…</p>}
   </section>;

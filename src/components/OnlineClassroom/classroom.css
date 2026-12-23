@@ -1,7 +1,12 @@
 /* Giới hạn style trong phòng Live để không ảnh hưởng các trang portal. */
+.live-classroom, .live-prejoin {
+  --lk-accent-bg: var(--color-brand);
+  --lk-accent-fg: var(--color-brand-navy);
+  --lk-accent2: var(--color-brand-hover);
+  --lk-accent3: var(--color-brand-hover);
+  --lk-accent4: var(--color-brand-hover);
+}
 .live-classroom {
-  --lk-accent-bg: #f97316;
-  --lk-accent-fg: #fff;
   --lk-control-bar-height: auto;
   --lk-border-radius: 12px;
   color-scheme: dark;
@@ -15,7 +20,7 @@
   overflow: hidden;
 }
 .live-header { flex-wrap: wrap; background: #111a2c; }
-.live-eyebrow { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: #fb923c; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.live-eyebrow { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: var(--color-brand); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .live-title { overflow-wrap: anywhere; margin-bottom: 5px; }
 .live-status { display: inline-flex; align-items: center; gap: 6px; color: #94a3b8; }
 .live-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
@@ -27,7 +32,7 @@
 .live-stage .lk-participant-tile { border-radius: 16px; overflow: hidden; border: 1px solid #334155; background: #182337; }
 .live-stage .lk-participant-metadata { margin: 8px; border-radius: 8px; font-size: 12px; }
 .live-stage-empty { display: flex; flex: 1; min-height: 300px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 28px; text-align: center; border: 1px dashed #334155; border-radius: 18px; background: radial-gradient(ellipse at top, #1e293b 0%, #0f172a 70%); }
-.live-stage-empty > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #ffffff08; color: #fb923c; font-size: 28px; }
+.live-stage-empty > span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #ffffff08; color: var(--color-brand); font-size: 28px; }
 .live-stage-empty h2 { font-size: 18px; font-weight: 700; }
 .live-stage-empty p { max-width: 320px; color: #94a3b8; font-size: 13px; line-height: 1.7; }
 .live-stage nav button { min-height: 40px; padding: 6px 16px; border: 1px solid #334155; border-radius: 10px; font-size: 13px; }
@@ -42,27 +47,28 @@
 .live-controls > button:disabled { opacity: .45; cursor: not-allowed; }
 .live-panels { min-height: 0; background: #111a2c; }
 .live-panels > div:first-child { flex-shrink: 0; }
-.live-panels button[aria-pressed] { flex: 1; font-size: 13px; font-weight: 700; color: #94a3b8; background: transparent; }
-.live-panels button[aria-pressed='true'] { color: #fdba74; background: #f973161a; }
+.live-panels > div:first-child button[aria-pressed] { flex: 1; font-size: 13px; font-weight: 700; color: #94a3b8; background: transparent; }
+.live-panels > div:first-child button[aria-pressed='true'] { color: var(--color-brand); background: #fac8001a; }
 .live-panel-content { min-height: 0; flex: 1; overflow-y: auto; }
 .live-chat { height: 100%; min-height: 320px; display: flex; flex-direction: column; border: 0; }
 .live-chat h2 { font-size: 13px; color: #cbd5e1; }
 .live-messages { flex: 1; min-height: 180px; max-height: none; display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
 .live-message { padding: 12px; border: 1px solid #ffffff08; border-radius: 4px 14px 14px; background: #1c2940; font-size: 13px; line-height: 1.6; }
-.live-message b { display: block; margin-bottom: 4px; font-size: 11px; color: #fdba74; }
+.live-message b { display: block; margin-bottom: 4px; font-size: 11px; color: var(--color-brand); }
 .live-chat-empty { margin: auto; padding: 32px 8px; color: #cbd5e1; text-align: center; font-size: 14px; }
 .live-chat-empty span { display: block; max-width: 190px; margin: 8px auto 0; color: #94a3b8; font-size: 12px; line-height: 1.7; }
 .live-chat form { flex-shrink: 0; }
 .live-chat input { border: 1px solid #334155; min-height: 44px; font-size: 13px; }
 .live-chat form button { min-width: 48px; font-size: 13px; font-weight: 700; }
 .live-chat-error { margin-top: 10px; font-size: 12px; color: #fda4af; }
-.live-classroom button:focus-visible, .live-classroom input:focus-visible, .live-prejoin button:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
-.live-prejoin { --lk-accent-bg: #ea580c; --lk-accent-fg: #fff; --lk-border-radius: 12px; color-scheme: dark; width: 100%; margin-block: 32px; padding: clamp(20px, 4vw, 36px); border: 1px solid #334155; border-radius: 24px; background: radial-gradient(ellipse at top right, #29364c, #111a2c 60%); color: #f8fafc; box-shadow: 0 24px 64px #0f172a24; }
-.live-prejoin-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: #fb923c; background: #f973161a; border: 1px solid #f973162e; }
-.live-prejoin-eyebrow { color: #fb923c; font-size: 10px; letter-spacing: .14em; font-weight: 800; }
+.live-classroom button:focus-visible, .live-classroom input:focus-visible, .live-prejoin button:focus-visible { outline: 2px solid var(--color-brand-hover); box-shadow: 0 0 0 4px var(--color-brand-focus); outline-offset: 3px; }
+.live-prejoin { --lk-border-radius: 12px; color-scheme: dark; width: 100%; margin-block: 32px; padding: clamp(20px, 4vw, 36px); border: 1px solid #334155; border-radius: 24px; background: radial-gradient(ellipse at top right, #29364c, #111a2c 60%); color: #f8fafc; box-shadow: 0 24px 64px #0f172a24; }
+.live-prejoin-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: var(--color-brand); background: #fac8001a; border: 1px solid #fac8002e; }
+.live-prejoin-eyebrow { color: var(--color-brand); font-size: 10px; letter-spacing: .14em; font-weight: 800; }
 .live-prejoin-description { color: #cbd5e1; font-size: 14px; line-height: 1.7; }
 .live-prejoin .lk-prejoin { width: 100%; max-width: none; padding: 0; background: transparent; }
 .live-prejoin .lk-video-container { border-radius: 16px; overflow: hidden; }
+.live-prejoin .lk-join-button:disabled { opacity: 1; background: #334155; color: #cbd5e1; }
 .live-prejoin .lk-button { min-height: 44px; }
 .live-prejoin > button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border: 1px solid #475569; background: #1e293b; font-size: 13px; }
 .live-prejoin-note { display: flex; align-items: flex-start; justify-content: center; gap: 7px; font-size: 11px; color: #94a3b8; line-height: 1.7; }
@@ -85,7 +91,7 @@
 .live-lesson-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .live-lesson h2 { font-size: 16px; font-weight: 800; }
 .live-lesson-heading p, .live-lesson-list p { margin-top: 5px; color: #94a3b8; font-size: 12px; line-height: 1.6; }
-.live-lesson-heading button, .live-lesson-list button, .live-lesson [role='alert'] button { border: 1px solid #f9731640; border-radius: 10px; padding: 10px 14px; background: #f973161a; color: #fdba74; font-size: 13px; font-weight: 700; }
+.live-lesson-heading button, .live-lesson-list button, .live-lesson [role='alert'] button { border: 1px solid #fac80040; border-radius: 10px; padding: 10px 14px; background: #fac8001a; color: var(--color-brand); font-size: 13px; font-weight: 700; }
 .live-lesson button:disabled { opacity: .45; cursor: not-allowed; }
 .live-lesson > p, .live-lesson > [role='alert'] { padding: 16px; border-radius: 12px; background: #1e293b; font-size: 13px; line-height: 1.7; }
 .live-lesson > [role='alert'] { color: #fda4af; }
@@ -95,9 +101,9 @@
 .live-lesson > .lp-slides-embedded { flex: 1; }
 @media (max-width: 767px) { .live-lesson { padding: 12px; } }
 
-.live-open-lesson { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid #fb923c; border-radius: 12px; background: #ea580c; color: white; font-size: 13px; font-weight: 800; }
-.live-open-lesson:hover { background: #c2410c; }
-.live-open-lesson[aria-expanded='true'] { background: #9a3412; }
+.live-open-lesson { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--color-brand); border-radius: 12px; background: var(--color-brand); color: var(--color-brand-navy); font-size: 13px; font-weight: 800; }
+.live-open-lesson:hover, .live-share-guide button:last-child:hover:not(:disabled) { background: var(--color-brand-hover); }
+.live-open-lesson[aria-expanded='true'] { background: var(--color-brand-hover); }
 /* Slide là sân khấu chính; camera giữ ở cùng một cây component khi đổi bố cục. */
 .live-meeting-stage { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-height: 0; gap: 12px; padding: 14px; overflow: auto; }
 .live-lesson-focus { min-width: 0; min-height: 0; display: flex; border: 1px solid #334155; border-radius: 18px; overflow: hidden; background: #0f172a; }
@@ -117,7 +123,7 @@
 .live-meeting-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .live-tool-button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border: 1px solid #334155; border-radius: 12px; background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: 700; }
 .live-tool-button:hover { background: #334155; }
-.live-tool-button[aria-expanded='true'], .live-tool-button[aria-pressed='true'] { color: #fdba74; border-color: #fb923c80; background: #f973161a; }
+.live-tool-button[aria-expanded='true'], .live-tool-button[aria-pressed='true'] { color: var(--color-brand); border-color: var(--color-brand-focus); background: #fac8001a; }
 .live-recording-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 8px; background: #ef44441f; color: #fca5a5; font-size: 11px; font-weight: 700; }
 .live-recording-dot { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; animation: live-recording-pulse 1.4s ease-in-out infinite; }
 @keyframes live-recording-pulse { 50% { opacity: .35; } }
@@ -126,7 +132,7 @@
 .live-recording-toggle:hover:not(:disabled) { background: #7f1d1d; }
 .live-recording-toggle.is-recording { background: #b91c1c; border-color: #ef4444; color: #fff; }
 .live-recording-toggle:disabled { cursor: not-allowed; opacity: .6; }
-.live-recording-toggle:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
+.live-recording-toggle:focus-visible { outline: 2px solid var(--color-brand-hover); box-shadow: 0 0 0 4px var(--color-brand-focus); outline-offset: 3px; }
 .live-presentation-badge { padding: 7px 10px; border-radius: 8px; background: #10b9811a; color: #6ee7b7; font-size: 11px; font-weight: 700; }
 .live-whiteboard-dialog { position: fixed; inset: 0; margin: auto; width: min(1100px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid #475569; border-radius: 20px; background: #111a2c; color: #f8fafc; box-shadow: 0 32px 100px #0009; }
 .live-whiteboard-dialog:not([open]) { display: none; }
@@ -138,7 +144,7 @@
 .live-whiteboard-header > button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; background: #1e293b; border-radius: 12px; }
 .live-whiteboard-header > button:hover { background: #334155; }
 .live-whiteboard-dialog .live-board-workspace { min-height: 0; overflow: auto; }
-.live-whiteboard-dialog button:focus-visible { outline: 2px solid #fb923c; outline-offset: 3px; }
+.live-whiteboard-dialog button:focus-visible { outline: 2px solid var(--color-brand-hover); box-shadow: 0 0 0 4px var(--color-brand-focus); outline-offset: 3px; }
 @media (max-width: 767px) {
   .live-meeting-stage { padding: 10px; gap: 10px; }
   .live-meeting-stage--presenting { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(380px, auto) auto; }
@@ -169,7 +175,7 @@
 .live-controls .lk-control-bar { flex-wrap: nowrap; gap: 6px; }
 .live-controls .live-tool-button, .live-controls .lk-button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 72px; min-height: 58px; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 600; line-height: 1.2; color: #e5e7eb; white-space: nowrap; }
 .live-controls .live-tool-button:hover, .live-controls .lk-button:hover { background: #343434; }
-.live-controls .live-tool-button[aria-pressed='true'], .live-controls .live-tool-button[aria-expanded='true'] { background: #353535; border-color: #737373; color: #fff; }
+.live-controls .live-tool-button[aria-pressed='true'], .live-controls .live-tool-button[aria-expanded='true'] { background: #fac8001a; border-color: var(--color-brand); color: var(--color-brand); }
 .live-controls .lk-button > svg, .live-controls .live-tool-button > svg { width: 23px; height: 23px; }
 .live-controls .lk-button-group { align-items: center; background: transparent; }
 .live-controls .lk-button-group-menu .lk-button { min-width: 24px; padding-inline: 4px; }
@@ -212,7 +218,7 @@
 .live-header { min-height: 46px; padding: 6px 16px; background: #050505; }
 .live-header .live-eyebrow { display: none; }
 .live-title { margin: 0; font-size: 14px; }
-.live-header .live-open-lesson { min-height: 32px; padding: 6px 10px; background: #272727; border-color: #404040; }
+.live-header .live-open-lesson { min-height: 32px; padding: 6px 10px; }
 .live-classroom > .live-controls { min-height: 64px; padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); background: #050505; gap: 12px; }
 .live-controls .live-tool-button, .live-controls .lk-button { min-height: 52px; border-radius: 5px; }
 .live-controls .live-panel-controls { margin-left: auto; }
@@ -425,7 +431,7 @@
   border-radius: 6px; background: #334155; color: white; cursor: pointer;
 }
 .live-annotation-tools button:hover { background: #475569; }
-.live-annotation-tools button[aria-pressed="true"] { background: #c2410c; }
+.live-annotation-tools > button[aria-pressed="true"] { background: var(--color-brand); color: var(--color-brand-navy); }
 .live-annotation-tools svg { width: 16px; height: 16px; }
 .live-annotation-colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; }
 .live-annotation-colors button { height: 24px; border: 1px solid #ffffff60; }
@@ -471,7 +477,7 @@
 .live-classroom--focus .live-meeting-stage { padding: 0; }
 .live-classroom--focus > .live-controls {
   position: fixed; inset: auto 0 0; z-index: 20; transition: transform .2s ease 2s;
-  transform: translateY(calc(100% - 10px)); border-top: 2px solid #fb923c;
+  transform: translateY(calc(100% - 10px)); border-top: 2px solid var(--color-brand);
 }
 .live-classroom--focus > .live-controls:is(:hover, :has(:focus-visible)) { transform: none; transition-delay: 0s; }
 .live-classroom .live-toolbar-actions { justify-content: safe center; overflow-x: auto; scrollbar-width: thin; }
@@ -480,7 +486,7 @@
 .live-share-guide h2 { font-size: 20px; font-weight: 700; }
 .live-share-guide p { margin: 14px 0; color: #cbd5e1; }
 .live-share-guide > div { margin-top: 20px; flex-wrap: wrap; justify-content: flex-end; }
-.live-share-guide button:last-child { background: #c2410c; }
+.live-share-guide button:last-child { background: var(--color-brand); color: var(--color-brand-navy); }
 .live-classroom .live-side-panel { z-index: 30; }
 @media (hover: none) {
   .live-classroom--focus > .live-controls { transform: none; }

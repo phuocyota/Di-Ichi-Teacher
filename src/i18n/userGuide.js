@@ -33,15 +33,6 @@ export const userGuide = {
           "Khi muốn học sinh trong lớp xem, chọn lớp rồi bấm Chia sẻ cho lớp. Sau khi sửa bài đã chia sẻ, chọn Cập nhật chia sẻ.",
         ],
       },
-      'elearning': {
-        title: "Soạn và giao bài e-learning",
-        link: "Mở Soạn e-learning",
-        steps: [
-          "Mở Soạn e-learning, tạo các trang và thêm nội dung hoặc hoạt động tương tác. Chọn Xem trước bài học để thử.",
-          "Chọn lớp, bấm Lưu bài e-learning rồi chọn Giao cho lớp và xác nhận. Học sinh của lớp mở bài trong mục Bài học.",
-          "Khi giao lại bản mới, tiến độ xem trang của bản cũ sẽ được đặt lại.",
-        ],
-      },
       'hoc-lieu': {
         title: "Tìm học liệu trong thư viện",
         link: "Mở Thư viện bài giảng",
@@ -103,15 +94,6 @@ export const userGuide = {
           "Open Lesson planner, enter a title, and add content blocks or activities. Select Present to review the lesson as a presentation.",
           "Select Save lesson plan to save it to your account. Open My lesson plans to return to saved work.",
           "To share a plan with students, select the class and choose Share with class. After editing a shared plan, choose Update shared version.",
-        ],
-      },
-      'elearning': {
-        title: "Create and assign e-learning lessons",
-        link: "Open E-learning editor",
-        steps: [
-          "Open the e-learning editor, create pages, and add content or interactive activities. Select Preview lesson to try it out.",
-          "Select a class, choose Save e-learning lesson, then select Assign to class and confirm. Students open the lesson from Lessons.",
-          "Assigning a new version resets the page-view progress for the previous version.",
         ],
       },
       'hoc-lieu': {
