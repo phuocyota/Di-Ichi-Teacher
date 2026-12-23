@@ -1,4 +1,4 @@
-.lp-back-list { color: var(--color-brand-ink); font-size: 11px; border: 1px solid var(--teacher-control); border-radius: 10px; padding: 10px 12px; white-space: nowrap; background: white; }
+.lp-back-list { color: var(--color-brand-ink); font-size: 13px; border: 1px solid var(--teacher-control); border-radius: 10px; padding: 10px 12px; white-space: nowrap; background: white; }
 .lp-back-list:hover { background: var(--color-brand-selected); }
 .lp-block > header > div:first-child {
   min-width: 0;
@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: #5274a3;
 }
 .lp-collapse-toggle svg { transition: transform .15s; }
@@ -21,7 +21,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #7e8fa8;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
 }
 .lp-block-collapsed > header { border-bottom: 0; border-radius: 14px; }
@@ -38,13 +38,13 @@
 }
 .lesson-planner .lp-block-index {
   color: #7e8fa8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
 }
 .lesson-planner .lp-block-identity strong {
   color: #334d72;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.4;
 }
 .lp-activity-templates > div {
@@ -67,17 +67,17 @@
 }
 .lp-activity-templates strong {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lp-activity-templates small {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: #6d7e99;
   margin: 4px 0;
 }
 .lp-template-description {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   color: #526078;
 }
@@ -114,7 +114,7 @@
 }
 .lp-wheel-entries li {
   padding: 3px 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 .lp-wheel-result {
   background: #edf4ff;
@@ -122,7 +122,7 @@
   border-radius: 10px;
   padding: 16px;
   color: #355f9d !important;
-  font-size: 16px !important;
+  font-size: 17px !important;
 }
 .lp-group-bank {
   display: flex;
@@ -159,7 +159,7 @@
   color: #4870aa;
   text-align: center;
   font-weight: 650;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lesson-planner .lp-group-title:disabled {
   opacity: 1;
@@ -195,7 +195,7 @@
   background: transparent;
   border: 0;
   color: #4d75b1;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
 }
 .lp-box-face > span {
@@ -206,12 +206,12 @@
   opacity: 1;
   cursor: default;
   color: #3f526e;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
   min-height: 75px;
 }
 .lp-boxes article > button:last-child:not(.lp-box-face) {
-  font-size: 11px;
+  font-size: 13px;
   width: 100%;
   margin-top: 8px;
 }
@@ -219,7 +219,7 @@
   border-top: 1px solid #d8e3f2;
   padding-top: 12px;
   color: #2f865e;
-  font-size: 13px;
+  font-size: 15px;
   white-space: pre-wrap;
   line-height: 1.7;
 }
@@ -239,7 +239,7 @@
   color: white;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  font-size: 15px;
+  font-size: 16px;
   padding: 14px;
 }
 .lp-memory-grid button > span {
@@ -259,7 +259,7 @@
   border-color: #b7ddc7;
 }
 .lp-memory-score {
-  font-size: 12px !important;
+  font-size: 14px !important;
   color: #7b8dab !important;
 }
 .lp-print-memory {
@@ -308,7 +308,7 @@
   --lp-accent: var(--color-brand-ink);
   --lp-border: #e0e6ef;
   color: var(--color-brand-navy);
-  font-size: 14px;
+  font-size: 16px;
 }
 .lesson-planner * {
   box-sizing: border-box;
@@ -359,7 +359,7 @@
   line-height: 1.7;
 }
 .lesson-planner label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   flex-direction: column;
@@ -384,7 +384,7 @@
   margin-bottom: 22px;
 }
 .lp-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2px;
   font-weight: 750;
   color: var(--lp-accent);
@@ -392,12 +392,12 @@
 }
 .lp-top h1 {
   font-size: 30px;
-  letter-spacing: -1px;
+  letter-spacing: normal;
   margin: 0 0 8px;
 }
 .lp-top > div > p:last-child {
   color: #526078;
-  font-size: 13px;
+  font-size: 15px;
 }
 .lp-actionbar {
   display: flex;
@@ -424,7 +424,7 @@
 .lesson-planner .lp-mode button {
   border: 0;
   background: transparent;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 .lesson-planner .lp-mode button[aria-pressed="true"] {
@@ -438,7 +438,7 @@
   gap: 8px;
 }
 .lp-save-actions > span {
-  font-size: 11px;
+  font-size: 13px;
   margin-right: 8px;
 }
 .lesson-planner :is(.lp-top, .lp-save-actions, .as-top) button:not(.lp-primary):enabled {
@@ -479,7 +479,7 @@
   font-weight: 400;
 }
 .lp-hint {
-  font-size: 11px;
+  font-size: 13px;
   margin: 10px 0;
 }
 .lp-workspace {
@@ -499,11 +499,11 @@
   padding: 18px;
 }
 .lp-sidebar h2 {
-  font-size: 14px;
+  font-size: 16px;
   margin-bottom: 8px;
 }
 .lp-sidebar .lp-muted {
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 16px;
 }
 .lp-palette {
@@ -521,11 +521,11 @@
 }
 .lp-palette strong {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lp-palette small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #526078;
   margin-top: 3px;
 }
@@ -568,14 +568,14 @@
   width: 100%;
   border: 1px dashed var(--teacher-control);
   color: var(--lp-accent);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 16px;
   padding: 12px 6px;
 }
 .lp-library-link {
   display: block;
   color: var(--lp-accent);
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: underline;
   margin-top: 18px;
 }
@@ -585,10 +585,10 @@
 }
 .lp-saved h2 span {
   color: #8a9bb0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lp-saved > input {
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 10px;
 }
 .lesson-planner .lp-saved > button {
@@ -603,7 +603,7 @@
 .lp-saved small {
   display: block;
   color: #8c98a9;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 5px;
 }
 .lesson-planner .lp-saved .lp-current {
@@ -624,10 +624,10 @@
   margin-bottom: 20px;
 }
 .lp-settings-title h2 {
-  font-size: 15px;
+  font-size: 16px;
 }
 .lp-settings-title > span {
-  font-size: 11px;
+  font-size: 13px;
   color: #7385a0;
   background: #f1f5fa;
   padding: 6px 9px;
@@ -667,10 +667,10 @@
 .lp-empty h2 {
   color: var(--color-brand-navy);
   margin: 10px 0;
-  font-size: 18px;
+  font-size: 20px;
 }
 .lp-empty p {
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 20px;
 }
 .lp-empty button {
@@ -702,14 +702,14 @@
   gap: 9px;
 }
 .lp-block strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 .lesson-planner .lp-drag-handle {
   cursor: grab;
   border: 0;
   padding: 5px;
   color: #a2afc1;
-  font-size: 24px;
+  font-size: 26px;
 }
 .lesson-planner .lp-block-actions {
   gap: 3px;
@@ -718,7 +718,7 @@
   padding: 5px 8px;
   border-color: transparent;
   color: #7e8ca1;
-  font-size: 16px;
+  font-size: 17px;
 }
 .lp-danger {
   color: #bf4657 !important;
@@ -734,7 +734,7 @@
   padding: 12px;
 }
 .lp-block-fields legend {
-  font-size: 11px;
+  font-size: 13px;
   color: #7a8ca5;
   padding: 0 6px;
 }
@@ -761,7 +761,7 @@
   margin: 10px 0;
 }
 .lp-block-fields fieldset > button {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--lp-accent);
 }
 .lp-drop-zone {
@@ -774,7 +774,7 @@
 }
 .lp-drop-zone > span {
   display: none;
-  font-size: 10px;
+  font-size: 12px;
   pointer-events: none;
 }
 .lp-dragging .lp-drop-zone {
@@ -798,13 +798,13 @@
 }
 .lp-drop-last > span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
 }
 .lesson-planner .lp-drop-last button {
   border: 0;
   background: transparent;
   color: var(--lp-accent);
-  font-size: 12px;
+  font-size: 14px;
 }
 .lp-footer {
   display: flex;
@@ -814,14 +814,14 @@
   gap: 10px;
   padding: 18px 0;
   color: #8d9aaf;
-  font-size: 11px;
+  font-size: 13px;
 }
 .lp-footer > div {
   display: flex;
   gap: 8px;
 }
 .lp-footer button {
-  font-size: 11px;
+  font-size: 13px;
 }
 .lp-play-area {
   max-width: 900px;
@@ -835,7 +835,7 @@
   margin-bottom: 20px;
 }
 .lp-play-area > header h2 {
-  font-size: 26px;
+  font-size: 28px;
   margin: 8px 0;
 }
 .lp-play-area > header p {
@@ -856,14 +856,14 @@
   overflow-wrap: anywhere;
 }
 .lp-play-block h3 {
-  font-size: 20px;
+  font-size: 22px;
   margin: 12px 0;
 }
 .lp-play-caption {
   display: flex;
   justify-content: space-between;
   color: #8c9bb0;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.5px;
 }
 .lp-prose,
@@ -893,11 +893,11 @@
 .lp-play-block a {
   color: var(--lp-accent);
   text-decoration: underline;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lp-game > p {
   color: #7a8ba1;
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 18px;
 }
 .lesson-planner .lp-choice {
@@ -908,7 +908,7 @@
   padding: 14px;
   margin: 10px 0;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 .lp-choice input {
@@ -966,7 +966,7 @@
 .lp-matching small {
   display: block;
   color: #8b99b0;
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 6px;
 }
 .lesson-planner .lp-selected {
@@ -1004,7 +1004,7 @@
   padding: 14px 18px;
   border-radius: 10px;
   margin: 12px 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 .lp-error {
   background: #fff1f2;
@@ -1042,12 +1042,12 @@
   box-shadow: 0 20px 80px #162d5940;
 }
 .lp-confirm h2 {
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.6;
 }
 .lp-confirm p {
   color: #8b9bb0;
-  font-size: 12px;
+  font-size: 14px;
   margin: 12px 0 22px;
 }
 .lp-confirm > div {
@@ -1082,10 +1082,10 @@
   top: 0;
 }
 .lp-present .lp-play-block {
-  font-size: 18px;
+  font-size: 20px;
 }
 .lp-present .lp-play-block h3 {
-  font-size: 26px;
+  font-size: 28px;
 }
 @media (max-width: 1150px) {
   .lp-workspace {
@@ -1124,7 +1124,7 @@
     align-items: start;
   }
   .lp-top h1 {
-    font-size: 25px;
+    font-size: 28px;
   }
   .lp-top > div > p:last-child {
     max-width: 240px;
@@ -1141,7 +1141,7 @@
     gap: 5px;
   }
   .lp-block > header strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .lesson-planner .lp-block-actions button {
     padding: 4px 6px;

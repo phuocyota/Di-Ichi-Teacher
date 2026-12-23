@@ -95,8 +95,8 @@ export const AssignmentBankStats = ({ assignments }) => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={assignmentStats}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#ffedd5" />
-                <XAxis dataKey="title" tick={{ fontSize: 11 }} interval={0} height={70} angle={-15} textAnchor="end" />
-                <YAxis tick={{ fontSize: 12 }} />
+                <XAxis dataKey="title" tick={{ fontSize: 13 }} interval={0} height={70} angle={-15} textAnchor="end" />
+                <YAxis tick={{ fontSize: 14 }} />
                 <Tooltip />
                 <Bar dataKey="views" name="Lượt truy cập" fill="#fdba74" radius={[8, 8, 0, 0]} />
               </BarChart>

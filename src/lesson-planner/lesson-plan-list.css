@@ -6,7 +6,7 @@
 }
 .lpl-create-actions > a:not(.lpl-primary) {
   color: var(--color-brand-ink);
-  font-size: 12px;
+  font-size: 14px;
   padding: 10px 12px;
   border: 1px solid var(--teacher-control);
   border-radius: 9px;
@@ -14,7 +14,7 @@
 }
 .lesson-plan-list {
   color: var(--color-brand-navy);
-  font-size: 14px;
+  font-size: 16px;
 }
 .lesson-plan-list * {
   box-sizing: border-box;
@@ -63,7 +63,7 @@
 }
 .lpl-eyebrow {
   color: var(--color-brand-ink);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   font-weight: 700;
   margin-bottom: 9px;
@@ -71,11 +71,11 @@
 .lpl-header h1 {
   font-size: 28px;
   font-weight: 650;
-  letter-spacing: -0.7px;
+  letter-spacing: normal;
   margin-bottom: 9px;
 }
 .lpl-header > div > p:last-child {
-  font-size: 13px;
+  font-size: 15px;
   color: #526078;
 }
 .lpl-primary {
@@ -110,7 +110,7 @@
 .lpl-stats span {
   display: block;
   color: #526078;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 9px;
 }
 .lpl-stats strong {
@@ -133,7 +133,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   flex: 1;
   min-width: 130px;
@@ -156,7 +156,7 @@
   display: flex;
   justify-content: space-between;
   color: #526078;
-  font-size: 12px;
+  font-size: 14px;
   padding: 20px 2px 12px;
 }
 .lpl-table-wrap {
@@ -175,7 +175,7 @@
 .lpl-table-wrap th {
   background: #f8fafc;
   color: #526078;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   padding: 15px 18px;
   border-bottom: 1px solid #e3eaf4;
@@ -184,7 +184,7 @@
 .lpl-table-wrap td {
   padding: 20px 18px;
   border-bottom: 1px solid #edf1f7;
-  font-size: 12px;
+  font-size: 14px;
   vertical-align: middle;
 }
 .lpl-table-wrap tr:last-child td {
@@ -199,7 +199,7 @@
 }
 .lpl-title {
   color: var(--color-brand-ink);
-  font-size: 14px !important;
+  font-size: 16px !important;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -209,19 +209,19 @@
 .lpl-table-wrap small {
   display: block;
   color: #526078;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 7px;
 }
 .lpl-table-wrap time {
   white-space: nowrap;
   color: #526078;
-  font-size: 11px;
+  font-size: 13px;
 }
 .lpl-badge {
   display: inline-flex;
   padding: 5px 9px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .lpl-draft {
@@ -244,10 +244,10 @@
   background: white;
   color: var(--color-brand-ink);
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .lesson-plan-list .lpl-row-actions button {
-  font-size: 11px;
+  font-size: 13px;
   padding: 8px 9px;
   border-color: transparent;
   background: transparent;
@@ -257,7 +257,7 @@
 }
 .lpl-muted {
   color: #526078;
-  font-size: 11px;
+  font-size: 13px;
 }
 .lpl-empty {
   text-align: center;
@@ -272,26 +272,26 @@
   color: var(--color-brand-ink);
 }
 .lpl-empty h2 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 650;
   color: var(--color-brand-navy);
   margin: 12px 0;
 }
 .lpl-empty p {
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 20px;
 }
 .lpl-empty a {
   color: var(--color-brand-ink);
   text-decoration: underline;
-  font-size: 12px;
+  font-size: 14px;
 }
 .lpl-notice,
 .lpl-error {
   padding: 14px 18px;
   border-radius: 10px;
   margin: 14px 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 .lpl-notice {
   background: #e9f6ee;
@@ -323,13 +323,13 @@
   box-shadow: 0 20px 70px #162e5940;
 }
 .lpl-confirm h2 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   overflow-wrap: anywhere;
   margin-bottom: 12px;
 }
 .lpl-confirm > p {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.8;
   color: #8c9bb1;
   margin-bottom: 20px;
@@ -362,7 +362,7 @@
     padding: 15px 12px;
   }
   .lpl-stats strong {
-    font-size: 24px;
+    font-size: 26px;
   }
   .lpl-filters {
     padding: 14px;
@@ -371,6 +371,6 @@
     flex-basis: 100%;
   }
   .lpl-header h1 {
-    font-size: 25px;
+    font-size: 28px;
   }
 }

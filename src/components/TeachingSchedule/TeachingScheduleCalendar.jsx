@@ -40,7 +40,7 @@ export const TeachingScheduleCalendar = ({ onSelectSchedule }) => {
         eventContent={(eventInfo) => (
           <div className="space-y-0.5 p-1">
             <p className="truncate text-xs font-black">{eventInfo.event.title}</p>
-            <p className="truncate text-[11px] font-semibold opacity-90">{eventInfo.timeText}</p>
+            <p className="truncate text-[13px] font-semibold opacity-90">{eventInfo.timeText}</p>
           </div>
         )}
       />
