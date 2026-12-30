@@ -26,7 +26,7 @@ it('uses the dice values and wheel winner sent by the server', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Tên được chọn Mai');
 });
 
-it('sends documented timer, dice, wheel and effects settings payloads', () => {
+it('sends documented timer, dice and wheel payloads', () => {
   const send = vi.fn();
   render(<ToolsPanel state={{ activity: { kind: 'timer', status: 'paused' } }} send={send} />);
   fireEvent.change(screen.getByLabelText('Thời lượng (giây)'), { target: { value: '25' } });
@@ -36,12 +36,10 @@ it('sends documented timer, dice, wheel and effects settings payloads', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Gieo xúc xắc' }));
   fireEvent.click(screen.getByLabelText('Bao gồm học sinh ngoại tuyến'));
   fireEvent.click(screen.getByRole('button', { name: 'Đặt lại danh sách' }));
-  fireEvent.click(screen.getByLabelText('Cho phép học sinh dùng hiệu ứng'));
   expect(send.mock.calls).toEqual([
     ['tool:timer', { action: 'start', durationSec: 25 }],
     ['tool:timer', { action: 'resume' }],
     ['tool:dice', { count: 3 }],
     ['tool:wheel', { includeOffline: true, excludePicked: true, reset: true }],
-    ['classroom:settings', { studentEffectsAllowed: false }],
   ]);
 });

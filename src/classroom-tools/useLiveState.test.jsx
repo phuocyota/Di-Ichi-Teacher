@@ -8,7 +8,7 @@ vi.mock('../services/realtime.js', () => ({ createRealtimeSocket: vi.fn() }));
 
 const scheduleId = 'schedule-id';
 const serverNow = '2026-12-11T10:00:00.000Z';
-const state = (version) => ({ scheduleId, serverNow, version, activity: null, breakout: null, settings: { studentEffectsAllowed: true } });
+const state = (version) => ({ scheduleId, serverNow, version, activity: null, breakout: null });
 let client, dispatch, requests;
 
 beforeEach(() => {
@@ -105,12 +105,12 @@ it('cancels an outstanding command on disconnect and ignores its late ack', asyn
   const { result } = renderHook(() => useLiveState({ scheduleId, isHost: true }));
   join(1);
   let outcome;
-  act(() => { outcome = result.current.send('classroom:settings', { studentEffectsAllowed: false }); });
+  act(() => { outcome = result.current.send('tool:dice', { count: 2 }); });
   dispatch('disconnect');
   expect(await outcome).toBe(false);
   dispatch('connect');
   join(2);
-  acknowledge('classroom:settings', state(5));
+  acknowledge('tool:dice', state(5));
   expect(result.current.state.version).toBe(2);
 });
 

@@ -4,6 +4,7 @@ import './classroom.css';
 import { BookOpen, PenLine, Radio, Users, MessageSquare, Sparkles, Timer, Group, X, Video } from 'lucide-react';
 import { EndSessionDialog } from './EndSessionDialog.jsx';
 import { StudentCameraWindow } from './StudentCameraWindow.jsx';
+import { ScreenShareControls } from './ScreenShareControls.jsx';
 import { ShareGuide } from './ShareGuide.jsx';
 import { usePresentationFocus, useStudentCameras } from './useStudentCameras.js';
 import { ClassroomStage } from './ClassroomStage.jsx';
@@ -533,13 +534,15 @@ export const TeacherClassroomExperience = ({
                 controls={{
                   microphone: true,
                   camera: true,
-                  screenShare: true,
+                  screenShare: false,
                   chat: false,
                   settings: true,
                   leave: false,
                 }}
                 onDeviceError={({ error }) => onDeviceError(error.message)}
               />
+              {/* Same feature check as components-core's supportsScreenSharing. */}
+              {globalThis.navigator?.mediaDevices?.getDisplayMedia && <ScreenShareControls onDeviceError={onDeviceError} />}
             </ShareGuide>
             <div className="live-meeting-tools" aria-label="Công cụ lớp học">
               <button type="button" className="live-tool-button" aria-pressed={Boolean(camera.target)}

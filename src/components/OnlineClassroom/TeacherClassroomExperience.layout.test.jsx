@@ -1,14 +1,19 @@
 import '@testing-library/jest-dom/vitest';
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { RoomContext } from '@livekit/components-react';
-import { Room } from 'livekit-client';
+import { ParticipantEvent, Room } from 'livekit-client';
+import { ScreenShareControls } from './ScreenShareControls.jsx';
+import { ShareGuide } from './ShareGuide.jsx';
 import { TeacherClassroomExperience } from './TeacherClassroomExperience.jsx';
 
 globalThis.React = React;
 vi.mock('../../hooks/useClassroomSocket.js', () => ({
   useClassroomSocket: () => ({ socket: null, connected: true }),
+}));
+vi.mock('../../hooks/useClassroomRecording.js', () => ({
+  useClassroomRecording: () => ({ enabled: false }),
 }));
 vi.mock('../../services/classroomApi.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -17,6 +22,7 @@ vi.mock('../../services/classroomApi.js', async (importOriginal) => ({
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem('live-classroom.share-quality');
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -108,4 +114,72 @@ it('renders the real LiveKit controls inside layout context and toggles settings
   expect(
     screen.getByRole('heading', { name: 'Trò chuyện', hidden: true }),
   ).toBeInTheDocument();
+});
+
+function mountSharing() {
+  const room = new Room();
+  const local = room.localParticipant;
+  local.permissions = { canPublish: true, canPublishSources: [] };
+  vi.spyOn(local, 'setScreenShareEnabled').mockResolvedValue(undefined);
+  const view = render(
+    <RoomContext.Provider value={room}>
+      <ShareGuide camera={{}}><ScreenShareControls onDeviceError={vi.fn()} /></ShareGuide>
+    </RoomContext.Provider>,
+  );
+  const dialog = view.container.querySelector('dialog');
+  dialog.showModal = vi.fn();
+  dialog.close = vi.fn();
+  const select = screen.getByLabelText('Chất lượng chia sẻ');
+  return { local, select, view };
+}
+
+it.each([
+  ['Cân bằng', 1920, 1080, 15, 3_000_000],
+  ['Slide, tài liệu', 1920, 1080, 8, 2_000_000],
+  ['Máy yếu', 1280, 720, 15, 1_500_000],
+])('passes %s capture and publish options through LiveKit and the share guide', async (label, width, height, frameRate, maxBitrate) => {
+  const { local, select } = mountSharing();
+  expect(select).toHaveDisplayValue('Cân bằng');
+  if (label !== 'Cân bằng') fireEvent.change(select, { target: { value: screen.getByText(label).value } });
+  if (label === 'Máy yếu') expect(select).toHaveAttribute('title', 'Chữ nhỏ có thể kém sắc nét.');
+  fireEvent.click(screen.getByText('Share screen'));
+  expect(local.setScreenShareEnabled).not.toHaveBeenCalled();
+  await act(async () => fireEvent.click(screen.getByText('Tiếp tục chia sẻ')));
+  expect(local.setScreenShareEnabled).toHaveBeenCalledExactlyOnceWith(true,
+    { audio: true, selfBrowserSurface: 'include', resolution: { width, height, frameRate } },
+    { screenShareEncoding: { maxBitrate, maxFramerate: frameRate } },
+  );
+});
+
+it('remembers the quality across mounts and ignores an unknown stored value', () => {
+  const { select, view } = mountSharing();
+  fireEvent.change(select, { target: { value: 'slides' } });
+  view.unmount();
+  const next = mountSharing();
+  expect(next.select).toHaveDisplayValue('Slide, tài liệu');
+  next.view.unmount();
+  localStorage.setItem('live-classroom.share-quality', 'unknown');
+  expect(mountSharing().select).toHaveDisplayValue('Cân bằng');
+});
+
+it('locks quality only while the local screen share is active', () => {
+  const { local, select } = mountSharing();
+  const enabled = vi.spyOn(local, 'isScreenShareEnabled', 'get').mockReturnValue(true);
+  act(() => local.emit(ParticipantEvent.TrackUnmuted));
+  expect(select).toBeDisabled();
+  expect(select).toHaveAttribute('title', 'Dừng chia sẻ để thay đổi chất lượng.');
+  expect(screen.getByText('Stop screen share')).toBeInTheDocument();
+  enabled.mockReturnValue(false);
+  act(() => local.emit(ParticipantEvent.TrackMuted));
+  expect(select).toBeEnabled();
+});
+
+it('allows changing quality when storage is unavailable', () => {
+  const unavailable = () => { throw new Error('Storage blocked'); };
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(unavailable);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(unavailable);
+  const { select } = mountSharing();
+  expect(select).toHaveDisplayValue('Cân bằng');
+  fireEvent.change(select, { target: { value: 'low' } });
+  expect(select).toHaveDisplayValue('Máy yếu');
 });

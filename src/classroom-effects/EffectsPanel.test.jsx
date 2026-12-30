@@ -3,7 +3,8 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { EffectsPanel } from './EffectsPanel.jsx';
-import { createEffectsProcessor, degradeEffects } from './effectsProcessor.js';
+import { createEffectsProcessor } from './effectsProcessor.js';
+import { hasCameraEffects } from './useCameraEffects.js';
 import { defaultEffects, readPreferences, savePreferences } from './preferences.js';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -15,32 +16,34 @@ it('disables the controls and explains unsupported devices or failed models', ()
   expect(screen.getByLabelText('Hình nền')).toBeDisabled();
   rerender(<EffectsPanel effects={{ ...base, supported: true, status: 'failed' }} />);
   expect(screen.getByRole('status')).toHaveTextContent('Không tải được hiệu ứng. Camera vẫn hoạt động bình thường.');
-  expect(screen.getByLabelText('Nhãn dán')).toBeDisabled();
+  expect(screen.getByLabelText('Hình nền')).toBeDisabled();
   rerender(<EffectsPanel effects={{ ...base, enabled: false }} />);
   expect(screen.queryByLabelText('Hiệu ứng camera')).not.toBeInTheDocument();
 });
 
-it('selects a background, makeup, sticker and local file through the shared controls', () => {
+it('selects a background and local file through the shared controls', () => {
   const update = vi.fn(), selectImage = vi.fn();
   render(<EffectsPanel effects={{ enabled: true, supported: true, canProcess: true, settings: defaultEffects, update, selectImage }} />);
   fireEvent.change(screen.getByLabelText('Hình nền'), { target: { value: 'ocean' } });
-  fireEvent.change(screen.getByLabelText('Trang điểm nhẹ'), { target: { value: '50' } });
-  fireEvent.change(screen.getByLabelText('Nhãn dán'), { target: { value: 'bunny' } });
   const file = new File(['image'], 'background.png', { type: 'image/png' });
   fireEvent.change(screen.getByLabelText('Chọn ảnh từ thiết bị'), { target: { files: [file] } });
-  expect(update.mock.calls).toEqual([[{ background: 'ocean' }], [{ makeup: 50 }], [{ sticker: 'bunny' }]]);
+  expect(update.mock.calls).toEqual([[{ background: 'ocean' }]]);
   expect(selectImage).toHaveBeenCalledWith(file);
 });
 
-it('degrades makeup, stickers, background and then restores raw video', () => {
-  const initial = { background: 'custom', makeup: 50, sticker: 'bunny' };
-  const noMakeup = degradeEffects(initial);
-  expect(noMakeup).toEqual({ ...initial, makeup: 0 });
-  const noSticker = degradeEffects(noMakeup);
-  expect(noSticker).toEqual({ background: 'custom', makeup: 0, sticker: 'none' });
-  const blurOnly = degradeEffects(noSticker);
-  expect(blurOnly.background).toBe('blur');
-  expect(degradeEffects(blurOnly)).toEqual(defaultEffects);
+it('reads only the background from legacy preferences', () => {
+  const key = 'diichi-camera-effects:legacy';
+  const legacy = { makeup: 50, sticker: 'bunny' };
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...legacy, background: 'ocean' }));
+    expect(readPreferences('legacy')).toEqual({ background: 'ocean' });
+    localStorage.setItem(key, JSON.stringify(legacy));
+    expect(readPreferences('legacy')).toEqual({ background: 'none' });
+    expect(hasCameraEffects(readPreferences('legacy'))).toBe(false);
+    expect(hasCameraEffects(legacy)).toBe(false);
+  } finally {
+    localStorage.removeItem(key);
+  }
 });
 
 it('preserves the raw track when processor initialization fails', async () => {

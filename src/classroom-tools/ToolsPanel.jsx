@@ -38,8 +38,6 @@ export function ToolsPanel({ state, send, busy }) {
         <button type="button" onClick={() => spin(true)}>Đặt lại danh sách</button>
       </div>
     </section>
-    <label><input type="checkbox" checked={state?.settings?.studentEffectsAllowed ?? true}
-      onChange={(event) => send('classroom:settings', { studentEffectsAllowed: event.target.checked })} />Cho phép học sinh dùng hiệu ứng</label>
     {state?.activity && <button type="button" onClick={() => send('tool:close')}>Đóng hoạt động</button>}
   </fieldset>;
 }

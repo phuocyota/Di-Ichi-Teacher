@@ -1,9 +1,10 @@
-export const defaultEffects = { background: 'none', makeup: 0, sticker: 'none' };
+export const defaultEffects = { background: 'none' };
 const storageKey = (userId) => `diichi-camera-effects:${userId}`;
 
 export function readPreferences(userId) {
   try {
-    return userId ? { ...defaultEffects, ...JSON.parse(localStorage.getItem(storageKey(userId))) } : defaultEffects;
+    const saved = userId && JSON.parse(localStorage.getItem(storageKey(userId)));
+    return saved?.background ? { background: saved.background } : defaultEffects;
   } catch {
     return defaultEffects;
   }

@@ -1,12 +1,23 @@
-import { backgrounds, stickers } from './assets.js';
-import { defaultEffects, loadImage } from './preferences.js';
-import { drawCover, renderFace } from './renderEffects.js';
+import { backgrounds } from './assets.js';
+import { loadImage } from './preferences.js';
+import { drawCover } from './renderEffects.js';
 
 const assetsPath = `${import.meta.env.BASE_URL}mediapipe`;
 const width = 640;
 const height = 360;
+const presetImages = new Map();
 let visionSdk;
 let modelSetup = Promise.resolve();
+
+function preloadBackgrounds() {
+  for (const { src } of Object.values(backgrounds)) {
+    const cached = presetImages.get(src);
+    if (cached && !cached.failed) continue;
+    const entry = {};
+    presetImages.set(src, entry);
+    void loadImage(src).then((image) => { entry.image = image; }).catch(() => { entry.failed = true; });
+  }
+}
 
 function loadVision() {
   visionSdk ??= import('@mediapipe/tasks-vision').then(async (sdk) => ({
@@ -16,14 +27,6 @@ function loadVision() {
     throw error;
   });
   return visionSdk;
-}
-
-export function degradeEffects(settings) {
-  if (settings.makeup) return { ...settings, makeup: 0 };
-  if (settings.sticker !== 'none') return { ...settings, sticker: 'none' };
-  if (!['none', 'blur', 'blur-strong'].includes(settings.background)) return { ...settings, background: 'blur' };
-  if (settings.background !== 'none') return { ...settings, background: 'none' };
-  return settings;
 }
 
 // This SDK version initializes Emscripten through a shared window.ModuleFactory.
@@ -56,9 +59,10 @@ function processCamera(video, output, read, notify) {
   const subject = canvas2d(width, height);
   const maskCanvas = canvas2d(1, 1);
   const blurCanvas = canvas2d(40, 23);
-  const resources = new Map();
-  let maskPixels, cancelFrame, options, effective, slowSince, lastFrame, mediaTime;
-  let averageFrameTime = 0;
+  preloadBackgrounds();
+  let maskPixels, cancelFrame, mediaTime, segmenter, lastStart, averageFrameTime;
+  let requestedSegmenter = false;
+  let hasBackgroundFrame = false;
   let stopped = false;
   let failed = false;
 
@@ -67,50 +71,24 @@ function processCamera(video, output, read, notify) {
     failed = true;
     notify('failed');
   };
-  const resource = (key, load) => {
-    if (!resources.has(key)) {
-      const entry = {};
-      resources.set(key, entry);
-      void load().then((value) => {
-        if (stopped || resources.get(key) !== entry) value?.close?.();
-        else entry.value = value;
-      }).catch(() => {
-        if (resources.get(key) === entry) fail();
-      });
-    }
-    return resources.get(key).value;
+  const loadSegmenter = () => {
+    requestedSegmenter = true;
+    void loadModel((sdk) => stopped ? null : sdk.ImageSegmenter.createFromOptions(sdk.files, {
+      baseOptions: { modelAssetPath: `${assetsPath}/selfie_segmenter_landscape.task` },
+      runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false,
+    })).then((model) => {
+      if (stopped) model?.close();
+      else segmenter = model;
+    }).catch(fail);
   };
 
-  const models = (settings) => {
-    const segmenter = settings.background !== 'none' && resource('segmenter', () =>
-      loadModel((sdk) => stopped ? null : sdk.ImageSegmenter.createFromOptions(sdk.files, {
-        baseOptions: { modelAssetPath: `${assetsPath}/selfie_segmenter_landscape.task` },
-        runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false,
-      })));
-    const landmarker = (settings.makeup || settings.sticker !== 'none') && resource('face', () =>
-      loadModel((sdk) => stopped ? null : sdk.FaceLandmarker.createFromOptions(sdk.files, {
-        baseOptions: { modelAssetPath: `${assetsPath}/face_landmarker.task` },
-        runningMode: 'VIDEO', numFaces: 1,
-      })));
-    return { segmenter, landmarker };
+  const drawRaw = () => {
+    drawCover(output.context, video, width, height);
+    hasBackgroundFrame = false;
   };
 
-  const composeBackground = (settings, segmenter, timestamp, customImage) => {
+  const composeBackground = (background, timestamp, image) => {
     const { context } = output;
-    const preset = backgrounds[settings.background];
-    const image = preset ? resource(preset.src, () => loadImage(preset.src)) : customImage;
-    if (image) drawCover(context, image, width, height);
-    else if (settings.background.startsWith('blur')) {
-      // Downsampling also provides blur on browsers without CanvasRenderingContext2D.filter.
-      const w = settings.background === 'blur-strong' ? 18 : 40;
-      const h = settings.background === 'blur-strong' ? 10 : 23;
-      blurCanvas.context.drawImage(frame.canvas, 0, 0, w, h);
-      context.drawImage(blurCanvas.canvas, 0, 0, w, h, 0, 0, width, height);
-    } else {
-      context.fillStyle = '#202a3a';
-      context.fillRect(0, 0, width, height);
-    }
-    if (!segmenter) return;
     segmenter.segmentForVideo(frame.canvas, timestamp, ({ confidenceMasks }) => {
       const person = confidenceMasks?.[0];
       if (!person) throw new Error('Person mask unavailable');
@@ -128,7 +106,16 @@ function processCamera(video, output, read, notify) {
       subject.context.globalCompositeOperation = 'destination-in';
       subject.context.drawImage(maskCanvas.canvas, 0, 0, width, height);
       subject.context.globalCompositeOperation = 'source-over';
+      if (image) drawCover(context, image, width, height);
+      else {
+        // Downsampling also provides blur on browsers without CanvasRenderingContext2D.filter.
+        const w = background === 'blur-strong' ? 18 : 40;
+        const h = background === 'blur-strong' ? 10 : 23;
+        blurCanvas.context.drawImage(frame.canvas, 0, 0, w, h);
+        context.drawImage(blurCanvas.canvas, 0, 0, w, h, 0, 0, width, height);
+      }
       context.drawImage(subject.canvas, 0, 0);
+      hasBackgroundFrame = true;
     });
   };
 
@@ -137,74 +124,49 @@ function processCamera(video, output, read, notify) {
     cancelFrame = nextFrame(video, draw);
     if (video.readyState < 2 || (!video.requestVideoFrameCallback && mediaTime === video.currentTime)) return;
     mediaTime = video.currentTime;
-    const config = read();
-    if (config.settings !== options) {
-      options = config.settings;
-      effective = options;
-      slowSince = undefined;
-      lastFrame = undefined;
-      averageFrameTime = 0;
+    const { settings: { background }, customImage } = read();
+    if (failed || background === 'none') {
+      drawRaw();
+      return;
     }
     const started = performance.now();
-    const { context } = output;
-    let ready = false;
+    if (averageFrameTime > 50 && started - lastStart < Math.min(500, 2 * averageFrameTime)) return;
     try {
-      if (failed || effective === defaultEffects ||
-          (effective.background === 'none' && !effective.makeup && effective.sticker === 'none')) {
-        drawCover(context, video, width, height);
+      if (!requestedSegmenter) loadSegmenter();
+      const preset = presetImages.get(backgrounds[background]?.src);
+      if (preset?.failed) throw new Error('Background image unavailable');
+      const image = background === 'custom' ? customImage : preset?.image;
+      if (!segmenter || (!image && !background.startsWith('blur'))) {
+        if (!hasBackgroundFrame) drawRaw();
         return;
       }
       drawCover(frame.context, video, width, height);
-      const { segmenter, landmarker } = models(effective);
-      if (effective.background !== 'none')
-        composeBackground(effective, segmenter, timestamp, config.customImage);
-      else context.drawImage(frame.canvas, 0, 0);
-      if (landmarker) {
-        const points = landmarker.detectForVideo(frame.canvas, timestamp).faceLandmarks[0];
-        const sticker = stickers[effective.sticker];
-        const asset = sticker && resource(sticker.src, () => loadImage(sticker.src));
-        if (points) renderFace(context, frame.canvas, points, effective.makeup, sticker, asset, width, height);
-      }
-      ready = (effective.background === 'none' || segmenter) &&
-        (!(effective.makeup || effective.sticker !== 'none') || landmarker);
+      composeBackground(background, timestamp, image);
+      // The first inference includes model warm-up.
+      const warmingUp = lastStart === undefined;
+      lastStart = started;
+      if (warmingUp) return;
+      const elapsed = performance.now() - started;
+      averageFrameTime = averageFrameTime === undefined ? elapsed : averageFrameTime * 0.8 + elapsed * 0.2;
     } catch {
       fail();
-      drawCover(context, video, width, height);
-    }
-    const gap = lastFrame === undefined ? 0 : timestamp - lastFrame;
-    lastFrame = timestamp;
-    if (!ready || document.hidden || gap > 1000) {
-      slowSince = undefined;
-      averageFrameTime = 0;
-      return;
-    }
-    const frameTime = Math.max(gap, performance.now() - started);
-    averageFrameTime = averageFrameTime * 0.8 + frameTime * 0.2;
-    if (averageFrameTime <= 50) slowSince = undefined;
-    else {
-      slowSince ??= timestamp;
-      if (timestamp - slowSince >= 3000) {
-        effective = degradeEffects(effective);
-        notify(effective.background === 'none' && !effective.makeup && effective.sticker === 'none' ? 'slow-off' : 'slow');
-        slowSince = timestamp;
-      }
+      drawRaw();
     }
   }
   cancelFrame = nextFrame(video, draw);
   return () => {
     stopped = true;
     cancelFrame?.();
-    for (const { value } of resources.values()) value?.close?.();
-    resources.clear();
+    segmenter?.close();
   };
 }
 
-export function createEffectsProcessor(read, notify) {
+export function createEffectsProcessor(read, notify, { published = false } = {}) {
   let dispose;
   return {
     name: 'diichi-camera-effects',
     processedTrack: undefined,
-    async init({ element }) {
+    async init({ element, track, localTrack }) {
       try {
         const output = canvas2d(width, height);
         this.processedTrack = output.canvas.captureStream(30).getVideoTracks()[0];
@@ -213,6 +175,16 @@ export function createEffectsProcessor(read, notify) {
       } catch {
         await this.destroy();
         notify('failed');
+        return;
+      }
+      // LiveKit supplies the raw track here and restores its original 720p constraints on stopProcessor.
+      if (published && track?.applyConstraints) {
+        try {
+          await track.applyConstraints({
+            ...track.getConstraints(), ...localTrack?.constraints,
+            width: { ideal: width }, height: { ideal: height },
+          });
+        } catch { /* Keep compositing at the camera's current resolution. */ }
       }
     },
     async restart(options) {

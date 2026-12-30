@@ -4,7 +4,7 @@ import { createEffectsProcessor } from './effectsProcessor.js';
 import { customBackground, decodeBackground, readPreferences, savePreferences } from './preferences.js';
 
 export function hasCameraEffects(settings) {
-  return Boolean(settings && (settings.background !== 'none' || settings.makeup || settings.sticker !== 'none'));
+  return Boolean(settings?.background && settings.background !== 'none');
 }
 
 export function useCameraEffects(userId) {
@@ -16,9 +16,9 @@ export function useCameraEffects(userId) {
   const [imageBusy, setImageBusy] = useState(false);
   const deferredImage = useRef(0);
   const config = useRef({ settings, customImage: image });
-  const makeProcessor = useMemo(() => () => createEffectsProcessor(() => config.current, setStatus), []);
-  const previewProcessor = useMemo(() => supported ? makeProcessor() : undefined, [makeProcessor, supported]);
-  const canProcess = supported && status !== 'failed' && status !== 'slow-off';
+  const makeProcessor = useMemo(() => () => createEffectsProcessor(() => config.current, setStatus, { published: true }), []);
+  const previewProcessor = useMemo(() => supported ? createEffectsProcessor(() => config.current, setStatus) : undefined, [supported]);
+  const canProcess = supported && status !== 'failed';
 
   useEffect(() => {
     config.current = { settings, customImage: image };
@@ -49,7 +49,6 @@ export function useCameraEffects(userId) {
 
   const update = (patch) => {
     setImageError(false);
-    if (status === 'slow') setStatus('');
     setSettings((current) => ({ ...current, ...patch }));
   };
 
@@ -82,9 +81,25 @@ export function useCameraEffects(userId) {
 }
 
 export function usePublishedCameraEffects(track, effects) {
-  const active = effects?.canProcess && hasCameraEffects(effects.settings);
+  const canProcess = effects?.canProcess;
+  const active = hasCameraEffects(effects?.settings);
   const factory = effects?.makeProcessor;
   const operations = useRef(new WeakMap());
+  const currentTrack = useRef();
+  useEffect(() => {
+    if (!track?.setProcessor) return;
+    currentTrack.current = track;
+    const tasks = operations.current;
+    return () => {
+      currentTrack.current = undefined;
+      const operation = (tasks.get(track) ?? Promise.resolve()).then(async () => {
+        if (currentTrack.current !== track && track.getProcessor()?.name === 'diichi-camera-effects')
+          await track.stopProcessor();
+      }).catch(() => { /* LiveKit may have already stopped the track. */ });
+      tasks.set(track, operation);
+    };
+  }, [track]);
+
   useEffect(() => {
     if (!track?.setProcessor) return;
     let cancelled = false;
@@ -92,11 +107,11 @@ export function usePublishedCameraEffects(track, effects) {
     const operation = (tasks.get(track) ?? Promise.resolve()).then(async () => {
       if (cancelled) return;
       const existing = track.getProcessor();
-      if (!active) {
+      if (!canProcess) {
         if (existing?.name === 'diichi-camera-effects') await track.stopProcessor();
         return;
       }
-      if (existing) return;
+      if (existing || !active) return;
       const processor = factory();
       try {
         await track.setProcessor(processor);
@@ -108,5 +123,5 @@ export function usePublishedCameraEffects(track, effects) {
     }).catch(() => { /* The original camera can keep publishing if attachment fails. */ });
     tasks.set(track, operation);
     return () => { cancelled = true; };
-  }, [active, factory, track]);
+  }, [active, canProcess, factory, track]);
 }
