@@ -173,7 +173,9 @@ describe('Teacher classroom permission management', () => {
     getClassroomParticipants.mockResolvedValue([{ ...student, permissions: allowed }, second])
     updateClassroomPermissions.mockImplementation(async (_id, studentId, patch) => ({ permissions: { ...allowed, ...patch } }))
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: 'Tắt mic cả lớp' }))
+    const muteAll = await screen.findByRole('button', { name: 'Tắt mic cả lớp' })
+    await waitFor(() => expect(muteAll).toBeEnabled())
+    fireEvent.click(muteAll)
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Đã tắt mic cả lớp'))
     expect(updateClassroomPermissions).toHaveBeenCalledExactlyOnceWith('schedule-id', student.studentId, { canUseMic: false })
 
