@@ -22,7 +22,9 @@ api.interceptors.response.use(
   (error) => {
     if (
       error.response?.status === 401 &&
-      error.config?.url !== "/auth/staff/login"
+      error.config?.url !== "/auth/staff/login" &&
+      // Form đổi mật khẩu hiển thị lý do trước khi kết thúc phiên.
+      error.config?.url !== "/auth/staff/change-password"
     ) {
       clearAuthSession();
       if (window.location.pathname !== localizedLoginPath())

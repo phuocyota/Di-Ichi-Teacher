@@ -14,7 +14,7 @@ export const PORTAL_SECTIONS = [
 ];
 
 // Header (thông báo), Sidebar (lịch hôm nay, số học sinh) và nhắc lịch dạy luôn hiển thị.
-export const LAYOUT_SECTIONS = ["notifications", "schedules", "students"];
+export const LAYOUT_SECTIONS = ["notifications", "schedules", "students", "homework"];
 
 const CLASS_VIEW = ["students", "enrollments"];
 const RECORD_VIEW = ["records", "documents", "schedules", ...CLASS_VIEW];

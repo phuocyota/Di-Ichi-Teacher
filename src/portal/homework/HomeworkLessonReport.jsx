@@ -109,7 +109,10 @@ export default function HomeworkLessonReport() {
           <h1>Đánh giá trước buổi học</h1>
           <p data-i18n-skip>{data?.title}</p>
         </div>
-        <Link to="/ngan-hang-bai-tap">← Bài tập</Link>
+        <Link to={data?.classId
+          ? `/lop-hoc-cua-toi?class=${encodeURIComponent(data.classId)}&tab=homework`
+          : "/lop-hoc-cua-toi"
+        }>← Bài tập</Link>
         <button disabled={loading} onClick={() => setRevision((r) => r + 1)}>
           Tải lại
         </button>

@@ -53,9 +53,9 @@ export const userGuide = {
       },
       'bai-tap': {
         title: "Giao bài tập và chấm bài",
-        link: "Mở Ngân hàng bài tập",
+        link: "Mở Lớp học của tôi",
         steps: [
-          "Mở Ngân hàng bài tập, chọn Giao bài tập, rồi chọn lớp, nhập tiêu đề, nội dung và hạn nộp trước khi bấm Lưu.",
+          "Mở Lớp học của tôi, chọn lớp và mở tab Bài tập. Chọn Giao bài tập, nhập tiêu đề, nội dung và hạn nộp trước khi bấm Lưu.",
           "Mở Chấm điểm, chọn bài nộp của học sinh, nhập điểm và nhận xét. Chọn Lưu nháp để làm tiếp hoặc Lưu và trả bài để trả kết quả.",
           "Mở Kết quả học tập để theo dõi kết quả theo lớp.",
         ],
@@ -116,9 +116,9 @@ export const userGuide = {
       },
       'bai-tap': {
         title: "Assign and grade homework",
-        link: "Open Assignment bank",
+        link: "Open My classes",
         steps: [
-          "Open Assignment bank and select Assign homework. Select the class, enter the title, instructions, and due date, then choose Save.",
+          "Open My classes and select a class. Open the Assignment tab and choose Assign homework. Enter the title, instructions, and due date, then choose Save.",
           "Open Grading, select a student's submission, and add a score and feedback. Choose Save draft to continue later or Save and return to return the grade.",
           "Open Learning results to review results by class.",
         ],

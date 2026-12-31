@@ -11,6 +11,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PortalContext } from "../portalStore.js";
 import { portalRequest } from "../../services/portalApi.js";
+import { PortalScreen } from "../PortalScreen.jsx";
 import HomeworkLessonAssign from "./HomeworkLessonAssign.jsx";
 import HomeworkLessonReport from "./HomeworkLessonReport.jsx";
 vi.mock("../../services/portalApi.js", () => ({ portalRequest: vi.fn() }));
@@ -38,24 +39,31 @@ it("assigns an owned lesson plan with class, deadline and optional session throu
   });
   const act = vi.fn().mockResolvedValue({ id: "hw-1" });
   render(
-    <PortalContext.Provider
-      value={{
-        data: { classes: [{ id: "class-1", name: "Class 1" }], schedules: [] },
-        busy: false,
-        act,
-      }}
-    >
-      <HomeworkLessonAssign />
-    </PortalContext.Provider>,
+    <MemoryRouter>
+      <PortalContext.Provider value={{ act, data: {
+        profile: { userType: "TEACHER" },
+        classes: [{ id: "other", name: "Other" }, { id: "class-1", name: "Class 1" }],
+        students: [], enrollments: [], records: [], homework: [], submissions: [],
+        schedules: [
+          { id: "s1", classId: "class-1", startAt: "2099-01-01T08:00:00Z" },
+          { id: "s2", classId: "other", startAt: "2099-01-02T08:00:00Z" },
+        ],
+      } }}>
+        <PortalScreen mode="classes" />
+      </PortalContext.Provider>
+    </MemoryRouter>,
   );
+  fireEvent.click(screen.getAllByText("Xem lớp")[1]);
+  fireEvent.click(screen.getByText("Bài tập"));
   fireEvent.click(screen.getByText("Chọn giáo án giao về nhà"));
   fireEvent.change(await screen.findByLabelText("Giáo án làm bài tập"), {
     target: { value: "plan-1" },
   });
   expect(screen.getByText("My activity lesson")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText("Lớp nhận bài"), {
-    target: { value: "class-1" },
-  });
+  expect(screen.queryByLabelText("Lớp nhận bài")).toBeNull();
+  const schedule = screen.getByLabelText("Buổi học chuẩn bị bài");
+  expect(Array.from(schedule.options, (o) => o.value)).toEqual(["", "s1"]);
+  fireEvent.change(schedule, { target: { value: "s1" } });
   fireEvent.change(screen.getByLabelText("Hạn chuẩn bị bài"), {
     target: { value: "2027-01-01T10:00" },
   });
@@ -65,6 +73,7 @@ it("assigns an owned lesson plan with class, deadline and optional session throu
   expect(act.mock.calls[0][1].body).toMatchObject({
     classId: "class-1",
     lessonPlanId: "plan-1",
+    scheduleId: "s1",
   });
   expect(act.mock.calls[0][1].body).not.toHaveProperty("score");
   expect(
@@ -77,7 +86,7 @@ it("shows recoverable API errors instead of a fabricated plan list", async () =>
     <PortalContext.Provider
       value={{ data: { classes: [], schedules: [] }, busy: false }}
     >
-      <HomeworkLessonAssign />
+      <HomeworkLessonAssign classId="class-1" />
     </PortalContext.Provider>,
   );
   fireEvent.click(screen.getByText("Chọn giáo án giao về nhà"));
@@ -134,6 +143,7 @@ it("renders pre-class percentages, explicit denominators and each student's view
     ],
   });
   reportPage();
+  expect(screen.getByText("← Bài tập")).toHaveAttribute("href", "/vn/lop-hoc-cua-toi");
   await screen.findByText("API student");
   expect(screen.getByText("Tỷ lệ chuẩn bị bài")).toBeInTheDocument();
   expect(screen.getByText("Kết quả tự chấm")).toBeInTheDocument();

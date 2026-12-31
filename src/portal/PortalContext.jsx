@@ -3,13 +3,15 @@
   useResourceUpdates,
   PORTAL_RESOURCES,
 } from "../services/realtime.js";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearAuthSession } from "../services/authSession.js";
 import { localizedLoginPath } from "../i18n/localeRouting.js";
 import "./portal.css";
 
 import { PortalContext as Context } from "./portalStore.js";
 import { portalRequest, validateSnapshot } from "../services/portalApi.js";
+import { homeworkReminders } from "./homeworkReminders.js";
+import { useAvatarUrl } from "./useAvatarUrl.js";
 import { useScheduleReminders } from "./useScheduleReminders.js";
 import {
   LAYOUT_SECTIONS,
@@ -59,6 +61,13 @@ export function PortalProvider({ children }) {
   const dataRef = useRef(null);
   dataRef.current = data;
   useScheduleReminders(data);
+  const avatarUrl = useAvatarUrl(data?.profile.avatarFileId);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const reminders = useMemo(() => homeworkReminders(data, now), [data, now]);
   const activeSections = () => [...consumers.current.keys()];
   // Mỗi phần gọi route GET riêng (CRUD theo phạm vi giáo viên hoặc route portal tương ứng).
   const fetchSections = useCallback(
@@ -209,6 +218,8 @@ export function PortalProvider({ children }) {
     <Context.Provider
       value={{
         data,
+        reminders,
+        avatarUrl,
         act,
         busy,
         download,

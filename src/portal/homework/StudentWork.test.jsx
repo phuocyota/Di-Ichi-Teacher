@@ -35,7 +35,7 @@ const quiz = {
     ],
   },
 };
-function mount(mode) {
+function mount() {
   const students = ["An", "Bình", "Chi", "Dũng", "Hà"].map((id) => ({
     id,
     name: id,
@@ -114,15 +114,17 @@ function mount(mode) {
   render(
     <MemoryRouter>
       <PortalContext.Provider value={{ data, act: save }}>
-        <PortalScreen mode={mode} />
+        <PortalScreen mode="classes" />
       </PortalContext.Provider>
     </MemoryRouter>,
   );
+  fireEvent.click(screen.getAllByText("Xem lớp")[0]);
   return save;
 }
 const click = (name) => fireEvent.click(screen.getByRole("button", { name }));
 it("counts enrolled students once and separates late, submitted and missing work", () => {
-  mount("homework");
+  mount();
+  click("Bài tập");
   expect(screen.getByText("Đã nộp 2/3")).toBeInTheDocument();
   fireEvent.click(screen.getAllByText("Xem bài làm")[0]);
   expect(screen.queryByText(/HS-Dũng/)).toBeNull();
@@ -138,7 +140,8 @@ it("counts enrolled students once and separates late, submitted and missing work
   expect(screen.queryByText(/HS-An/)).toBeNull();
 });
 it("uses the exam roster and reviews all attempts with answer labels and drift warnings", () => {
-  mount("exam");
+  mount();
+  click("Quiz & đề thi");
   click("Xem bài làm");
   for (const label of ["Đã làm", "Đang làm", "Chưa làm"])
     expect(
@@ -161,8 +164,7 @@ it("uses the exam roster and reviews all attempts with answer labels and drift w
   }
 });
 it("grades in class, scopes results and clears unsaved edits on student change", async () => {
-  const save = mount("classes");
-  fireEvent.click(screen.getAllByText("Xem lớp")[0]);
+  const save = mount();
   portalRequest.mockRejectedValueOnce(new Error("offline"));
   click(/HS-An/);
   expect(screen.getByText("Bài đính kèm")).toBeVisible();

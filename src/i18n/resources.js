@@ -54,8 +54,6 @@ const exact = {
   'đã sẵn sàng để vào lớp.': 'is ready to enter class.',
   'Lịch giảng dạy': 'Teaching schedule',
   'Lớp học của tôi': 'My classes',
-  'Ngân hàng bài tập': 'Assignment bank',
-  'Ngân hàng đề thi': 'Exam bank',
   'Chấm điểm': 'Grading',
   'Kết quả học tập': 'Learning results',
   'Hồ sơ cá nhân': 'Profile',

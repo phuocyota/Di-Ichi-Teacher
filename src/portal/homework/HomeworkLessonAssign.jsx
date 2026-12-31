@@ -2,14 +2,13 @@ import { date } from "../formatDate.js";
 import React, { useState } from "react";
 import { portalRequest } from "../../services/portalApi.js";
 import { usePortal } from "../portalStore.js";
-export default function HomeworkLessonAssign() {
+export default function HomeworkLessonAssign({ classId }) {
   const { data, act, busy } = usePortal();
   const [now, setNow] = useState(() => Date.now());
   const [plans, setPlans] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    classId: "",
     lessonPlanId: "",
     scheduleId: "",
     deadline: "",
@@ -34,7 +33,7 @@ export default function HomeworkLessonAssign() {
     const saved = await act("/homework/lesson-plans", {
       method: "POST",
       body: {
-        classId: form.classId,
+        classId,
         lessonPlanId: form.lessonPlanId,
         deadline: new Date(form.deadline).toISOString(),
         ...(form.scheduleId ? { scheduleId: form.scheduleId } : {}),
@@ -79,23 +78,6 @@ export default function HomeworkLessonAssign() {
               </p>
             )}
             <label>
-              Lớp nhận bài
-              <select
-                required
-                value={form.classId}
-                onChange={(e) =>
-                  setForm({ ...form, classId: e.target.value, scheduleId: "" })
-                }
-              >
-                <option value="">Chọn lớp</option>
-                {data.classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
               Buổi học chuẩn bị bài
               <select
                 value={form.scheduleId}
@@ -109,7 +91,7 @@ export default function HomeworkLessonAssign() {
                 {data.schedules
                   .filter(
                     (s) =>
-                      s.classId === form.classId &&
+                      s.classId === classId &&
                       s.status !== "cancelled" &&
                       Date.parse(s.startAt) > now,
                   )

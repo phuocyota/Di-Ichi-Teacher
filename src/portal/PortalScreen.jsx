@@ -5,7 +5,8 @@ import { useLessonWork } from "./homework/useLessonWork.js";
 import { classStudents } from "./homework/work.js";
 import HomeworkLessonAssign from './homework/HomeworkLessonAssign.jsx';
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "../routes/localizedRouter.jsx";
+import { ProfileDetails } from "./ProfileDetails.jsx";
+import { Link, useLocation, useSearchParams } from "../routes/localizedRouter.jsx";
 import { usePortal, usePortalSections } from "./portalStore.js";
 import { sectionsForMode } from "./portalSections.js";
 import { TeacherTimetable } from './TeacherTimetable.jsx';
@@ -29,7 +30,6 @@ const titles = {
   homework: "Bài tập",
   grading: "Chấm điểm",
   quiz: "Quiz & đề thi",
-  exam: "Ngân hàng đề thi",
   lesson: "Bài học",
   material: "Tài liệu",
   progress: "Tiến độ & kết quả",
@@ -93,12 +93,18 @@ function sectionStatus({ data, sectionErrors }, sections) {
 export function PortalScreen({ mode = "dashboard" }) {
   const portal = usePortal();
   const { data, busy, reload } = portal;
-  const [classId, setClassId] = useState("");
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState(
-    data.profile.userType === "TEACHER" ? "students" : "lesson",
+  const [params, setParams] = useSearchParams();
+  const [classId, setClassId] = useState(() =>
+    mode === "classes"
+      ? data.classes.find((c) => String(c.id) === params.get("class"))?.id ?? ""
+      : "",
   );
+  const [search, setSearch] = useState("");
   const teacher = data.profile.userType === "TEACHER";
+  const defaultTab = teacher ? "students" : "lesson";
+  const [tab, setTab] = useState(() =>
+    classId && params.get("tab") === "homework" ? "homework" : defaultTab,
+  );
   useEffect(() => {
     if (classId && !data.classes.some((item) => item.id === classId))
       setClassId("");
@@ -137,9 +143,7 @@ export function PortalScreen({ mode = "dashboard" }) {
   const records = (kind) =>
     filtered(
       allRecords.filter(
-        (r) => r.kind === kind ||
-          (kind === "quiz" && r.kind === "exam") ||
-          (teacher && kind === "exam" && r.kind === "quiz"),
+        (r) => r.kind === kind || (kind === "quiz" && r.kind === "exam"),
       ),
     );
   const completed = allRecords.filter(
@@ -151,8 +155,6 @@ export function PortalScreen({ mode = "dashboard" }) {
   const routes = teacher
     ? {
         classes: "/lop-hoc-cua-toi",
-        homework: "/ngan-hang-bai-tap",
-        quiz: "/ngan-hang-de-thi",
         progress: "/ket-qua-hoc-tap",
       }
     : {
@@ -166,15 +168,7 @@ export function PortalScreen({ mode = "dashboard" }) {
         achievements: "/achievements",
       };
   let content;
-  if (mode === "profile")
-    content = (
-      <Card>
-        <h2>{data.profile.name}</h2>
-        <p>{data.profile.email}</p>
-        <p>{data.profile.phone || "Chưa có số điện thoại"}</p>
-        <p>{teacher ? "Giáo viên" : "Học sinh"}</p>
-      </Card>
-    );
+  if (mode === "profile") content = <ProfileDetails />;
   else if (mode === "dashboard")
     content = (
       <>
@@ -247,7 +241,13 @@ export function PortalScreen({ mode = "dashboard" }) {
             <button onClick={() => {
               setClassId("");
               setSearch("");
-              setTab(teacher ? "students" : "lesson");
+              setTab(defaultTab);
+              if (mode === "classes" && params.has("class")) {
+                const next = new URLSearchParams(params);
+                next.delete("class");
+                next.delete("tab");
+                setParams(next, { replace: true });
+              }
             }}>← Tất cả lớp</button>
           </header>
         ) : matchingClasses.length ? (
@@ -276,7 +276,7 @@ export function PortalScreen({ mode = "dashboard" }) {
               : "Bạn chưa được phân công hoặc đăng ký lớp học."}
           </Empty>
         )}
-        {classId && (
+        {selectedClass && (
           <>
             <div className="portal-actions class-tabs">
               {(teacher
@@ -321,6 +321,7 @@ export function PortalScreen({ mode = "dashboard" }) {
               />
             ) : tab === "homework" ? (
               <Homework
+                key={classId}
                 classId={classId}
                 rows={filtered(data.homework)}
                 teacher={teacher}
@@ -329,6 +330,7 @@ export function PortalScreen({ mode = "dashboard" }) {
               <Results classId={classId} search={search} />
             ) : (
               <Records
+                key={`${classId}:${tab}`}
                 kind={tab}
                 classId={classId}
                 rows={records(tab)}
@@ -352,7 +354,7 @@ export function PortalScreen({ mode = "dashboard" }) {
         teacher={teacher}
       />
     );
-  else if (mode === "homework")
+  else if (!teacher && mode === "homework")
     content = (
       <Homework
         classId={classId}
@@ -424,7 +426,7 @@ export function PortalScreen({ mode = "dashboard" }) {
         </p>
       </>
     );
-  else
+  else if (!teacher)
     content = (
       <Records
         kind={mode}
@@ -489,14 +491,32 @@ export function PortalScreen({ mode = "dashboard" }) {
 }
 
 function Notifications() {
-  const { data, act, busy } = usePortal();
+  const { data, act, busy, reminders = [] } = usePortal();
+  const location = useLocation();
+  const section = useRef(null);
+  useEffect(() => {
+    if (location.hash === "#thong-bao") section.current?.scrollIntoView?.();
+  }, [location]);
   return (
     <section
+      ref={section}
       id="thong-bao"
       className="portal-notifications"
       aria-label="Thông báo"
     >
       <h2>Thông báo</h2>
+      {reminders.map(({ id, classId, className, startAt }) => (
+        <Card key={id}>
+          <h2 data-i18n-skip>{className}</h2>
+          <p>Chưa giao bài tập cho buổi học lúc {date(startAt)}</p>
+          <Link
+            className="portal-shortcut"
+            to={`/lop-hoc-cua-toi?class=${encodeURIComponent(classId)}&tab=homework`}
+          >
+            Giao bài tập
+          </Link>
+        </Card>
+      ))}
       {data.notifications.length ? (
         data.notifications.map((n) => (
           <Card key={n.id}>
@@ -515,7 +535,7 @@ function Notifications() {
             )}
           </Card>
         ))
-      ) : (
+      ) : !reminders.length && (
         <Empty>Chưa có thông báo.</Empty>
       )}
     </section>
@@ -683,7 +703,6 @@ function Homework({ classId, rows, teacher }) {
     title: "",
     note: "",
     deadline: "",
-    classId: "",
   });
   async function save(e) {
     e.preventDefault();
@@ -693,7 +712,7 @@ function Homework({ classId, rows, teacher }) {
         method: editing?.id ? "PATCH" : "POST",
         body: {
           ...form,
-          classId: form.classId || classId,
+          classId,
           deadline: new Date(form.deadline).toISOString(),
         },
       },
@@ -702,14 +721,14 @@ function Homework({ classId, rows, teacher }) {
   }
   return (
     <>
-      {teacher && <HomeworkLessonAssign />}
+      {teacher && <HomeworkLessonAssign classId={classId} />}
       {teacher && (
         <button
           className="primary assign-homework"
           disabled={!data.classes.length}
           onClick={() => {
             setEditing({});
-            setForm({ title: "", note: "", deadline: "", classId });
+            setForm({ title: "", note: "", deadline: "" });
           }}
         >
           Giao bài tập
@@ -718,10 +737,6 @@ function Homework({ classId, rows, teacher }) {
       {editing && (
         <Card>
           <form onSubmit={save}>
-            <ClassField
-              value={form.classId}
-              onChange={(v) => setForm({ ...form, classId: v })}
-            />
             <label>
               Tiêu đề
               <input
@@ -776,7 +791,6 @@ function Homework({ classId, rows, teacher }) {
                     setForm({
                       title: h.title,
                       note: h.note || "",
-                      classId: h.classId,
                       deadline: new Date(d - d.getTimezoneOffset() * 60000)
                         .toISOString()
                         .slice(0, 16),
@@ -902,7 +916,7 @@ function Records({ kind, classId, rows, teacher }) {
   const [file, setFile] = useState(null);
   const [questions, setQuestions] = useState([]);
   const canCreate = teacher || kind === "discussion";
-  const quiz = ["quiz", "exam"].includes(kind);
+  const quiz = kind === "quiz";
   function edit(r = null) {
     setEditing(r || {});
     setFile(null);
@@ -912,7 +926,6 @@ function Records({ kind, classId, rows, teacher }) {
       ],
     );
     setForm({
-      classId: r?.classId || classId,
       title: r?.content.title || "",
       body: r?.content.body || "",
       url: r?.content.url || "",
@@ -936,7 +949,7 @@ function Records({ kind, classId, rows, teacher }) {
       fileId = saved.id;
     }
     const body = {
-      classId: form.classId,
+      classId,
       kind: editing.kind || kind,
       ...(form.ownerId ? { ownerId: form.ownerId } : {}),
       ...(form.parentId ? { parentId: form.parentId } : {}),
@@ -978,17 +991,6 @@ function Records({ kind, classId, rows, teacher }) {
       {editing && (
         <Card>
           <form onSubmit={save}>
-            <ClassField
-              value={form.classId}
-              onChange={(v) =>
-                setForm((f) => ({
-                  ...f,
-                  classId: v,
-                  ownerId: "",
-                  parentId: "",
-                }))
-              }
-            />
             <label>
               Tiêu đề
               <input
@@ -1017,7 +1019,7 @@ function Records({ kind, classId, rows, teacher }) {
                     .filter((s) =>
                       data.enrollments.some(
                         (e) =>
-                          e.classId === form.classId && e.studentId === s.id,
+                          e.classId === classId && e.studentId === s.id,
                       ),
                     )
                     .map((s) => (
@@ -1038,7 +1040,7 @@ function Records({ kind, classId, rows, teacher }) {
                 >
                   <option value="">Chọn buổi học</option>
                   {data.schedules
-                    .filter((s) => s.classId === form.classId)
+                    .filter((s) => s.classId === classId)
                     .map((s) => (
                       <option key={s.id} value={s.id}>
                         {date(s.startAt)}

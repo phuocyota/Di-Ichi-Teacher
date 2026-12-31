@@ -11,13 +11,14 @@ import i18n from '../i18n/i18n.js';
 import { I18nDomTranslator } from '../i18n/I18nDomTranslator.jsx';
 import { localizedLoginPath, localizedPath } from '../i18n/localeRouting.js';
 
+vi.mock('../services/classStaffApi.js', () => ({ getTeacherClassIds: async () => ['c2'] }));
 let router;
 globalThis.React = React;
 // Dữ liệu cổng giáo viên: các loader gọi route GET riêng; test điều hướng chỉ cần dữ liệu rỗng.
 vi.mock('../portal/portalLoaders.js', () => {
   const sections = ['courses', 'students', 'enrollments', 'schedules', 'homework', 'submissions', 'scores', 'certificates', 'records', 'notifications'];
   return {
-    loadBase: async () => ({ profile: { id: 't1', userId: 'u1', name: 'Teacher Demo', userType: 'TEACHER' }, classes: [] }),
+    loadBase: async () => ({ profile: { id: 't1', userId: 'u1', name: 'Teacher Demo', userType: 'TEACHER' }, classes: [{ id: 'c1', name: 'Other' }, { id: 'c2', name: 'Class 2' }] }),
     SECTION_LOADERS: {
       ...Object.fromEntries(sections.map((section) => [section, async () => ({ [section]: [] })])),
       documents: async () => ({ documents: [], classDocuments: [] }),
@@ -119,6 +120,38 @@ describe('Locale routes', () => {
     expect(localizedPath({ pathname: '/en/login', search: '?next=1', hash: '#form' }, 'vn')).toEqual({ pathname: '/vn/login', search: '?next=1', hash: '#form' });
     for (const path of ['../lesson', '#scores', '?week=1', 'https://example.com', '//example.com']) expect(localizedPath(path, 'en')).toBe(path);
   });
+  for (const path of ['ngan-hang-bai-tap', 'ngan-hang-de-thi']) {
+    it.each(['vn', 'en'])(`removes ${path} from the menu and replaces its /%s bookmark`, async locale => {
+      expect(menuItems.some(item => item.path === '/' + path)).toBe(false);
+      mount(`/${locale}/${path}`);
+      await waitFor(() => expect(router.state.location.pathname).toBe(`/${locale}/lop-hoc-cua-toi`));
+      expect(router.state.historyAction).toBe('REPLACE');
+    });
+  }
+  it('returns from a report to homework in the assigned class and clears the selection on exit', async () => {
+    const data = { title: 'Report', classId: 'c2', items: [], readiness: [], results: [], totalStudents: 0, totalQuestions: 0 };
+    fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true, data }) });
+    mount('/vn/bai-tap/h1/bao-cao');
+    await screen.findByText('Report');
+    fireEvent.click(screen.getByText('← Bài tập'));
+    expect(await screen.findByText('Giao bài tập')).toBeVisible();
+    expect(screen.getByText('Class 2')).toBeVisible();
+    expect(screen.getByText('Bài tập')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByText('← Tất cả lớp'));
+    expect(await screen.findByText('Xem lớp')).toBeVisible();
+    expect(router.state.location.search).toBe('');
+  });
+  it('uses the default tab for an unsupported tab name', async () => {
+    mount('/vn/lop-hoc-cua-toi?class=c2&tab=unknown');
+    expect(await screen.findByText('Học sinh')).toHaveAttribute('aria-pressed', 'true');
+  });
+  it('ignores unassigned classes', async () => {
+    mount('/vn/lop-hoc-cua-toi?class=c1&tab=homework');
+    expect(await screen.findByText('Xem lớp')).toBeVisible();
+    expect(screen.queryByText('Giao bài tập')).toBeNull();
+    fireEvent.click(screen.getByText('Xem lớp'));
+    expect(screen.getByText('Học sinh')).toHaveAttribute('aria-pressed', 'true');
+  });
   it.each(['en', 'vn'])('registers every existing page and dynamic route under /%s', locale => {
     expect(menuItems[0].path).toBe('/dashboard');
     for (const path of ['tao-hoat-dong', 'soan-elearning']) {
@@ -126,7 +159,7 @@ describe('Locale routes', () => {
       for (const suffix of ['', '/p1'])
         expect(matchRoutes(appRoutes, `/${locale}/${path}${suffix}`).at(-1).route.path).toBe('*');
     }
-    const paths = ['login', 'dashboard', 'thu-vien-bai-giang', 'soan-giao-an', 'soan-giao-an/p1', 'giao-an', 'giao-an/p1/tien-do', 'lich-giang-day', 'lop-hoc-cua-toi', 'ngan-hang-bai-tap', 'ngan-hang-de-thi', 'cham-diem', 'ket-qua-hoc-tap', 'ho-so-ca-nhan', 'lop-hoc-online', 'lop-hoc-online/s1'];
+    const paths = ['login', 'dashboard', 'thu-vien-bai-giang', 'soan-giao-an', 'soan-giao-an/p1', 'giao-an', 'giao-an/p1/tien-do', 'lich-giang-day', 'lop-hoc-cua-toi', 'bai-tap/h1/bao-cao', 'cham-diem', 'ket-qua-hoc-tap', 'ho-so-ca-nhan', 'lop-hoc-online', 'lop-hoc-online/s1'];
     for (const path of paths) {
       const matches = matchRoutes(appRoutes, `/${locale}/${path}`);
       expect(matches.at(-1).route.path).not.toBe('*');

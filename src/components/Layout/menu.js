@@ -8,7 +8,6 @@ import {
   GraduationCap,
   LayoutDashboard,
   NotebookTabs,
-  UserRound,
   Video,
 } from "lucide-react";
 
@@ -46,29 +45,11 @@ export const menuItems = [
     icon: GraduationCap,
     badge: null,
   },
-  {
-    label: "Ngân hàng bài tập",
-    path: "/ngan-hang-bai-tap",
-    icon: BookOpen,
-    badge: null,
-  },
-  {
-    label: "Ngân hàng đề thi",
-    path: "/ngan-hang-de-thi",
-    icon: ClipboardList,
-    badge: null,
-  },
   { label: "Chấm điểm", path: "/cham-diem", icon: CheckSquare, badge: null },
   {
     label: "Kết quả học tập",
     path: "/ket-qua-hoc-tap",
     icon: NotebookTabs,
-    badge: null,
-  },
-  {
-    label: "Hồ sơ cá nhân",
-    path: "/ho-so-ca-nhan",
-    icon: UserRound,
     badge: null,
   },
   { label: "Hướng dẫn", path: "/huong-dan", icon: CircleHelp, badge: null },

@@ -31,6 +31,7 @@ it("traps mobile navigation focus, closes on Escape, restores focus and body scr
   fireEvent.click(trigger);
   const dialog = screen.getByRole("dialog", { name: "Menu giáo viên" });
   const close = within(dialog).getByRole("button", { name: "Đóng menu" });
+  expect(within(dialog).queryByText("Hồ sơ cá nhân")).not.toBeInTheDocument();
   expect(close).toHaveFocus();
   expect(document.body.style.overflow).toBe("hidden");
   fireEvent.keyDown(close, { key: "Tab", shiftKey: true });

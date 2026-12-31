@@ -9,8 +9,6 @@ import { MainLayout } from "../layouts/MainLayout.jsx";
 import { DashboardPage } from "../pages/Dashboard/DashboardPage.jsx";
 import { TeachingSchedulePage } from "../pages/TeachingSchedule/TeachingSchedulePage.jsx";
 import { MyClassesPage } from "../pages/MyClasses/MyClassesPage.jsx";
-import { AssignmentBankPage } from "../pages/AssignmentBank/AssignmentBankPage.jsx";
-import { ExamBankPage } from "../pages/ExamBank/ExamBankPage.jsx";
 import { GradingPage } from "../pages/Grading/GradingPage.jsx";
 import { LearningResultsPage } from "../pages/LearningResults/LearningResultsPage.jsx";
 import { ProfilePage } from "../pages/Profile/ProfilePage.jsx";
@@ -44,12 +42,12 @@ const routesForLocale = (locale) => ({
         { path: "giao-an/:planId/tien-do", element: <LessonProgress /> },
         { path: "lich-giang-day", element: <TeachingSchedulePage /> },
         { path: "lop-hoc-cua-toi", element: <MyClassesPage /> },
-        { path: "ngan-hang-bai-tap", element: <AssignmentBankPage /> },
+        { path: "ngan-hang-bai-tap", element: <Navigate to={`/${locale}/lop-hoc-cua-toi`} replace /> },
         {
           path: "bai-tap/:homeworkId/bao-cao",
           element: <HomeworkLessonReport />,
         },
-        { path: "ngan-hang-de-thi", element: <ExamBankPage /> },
+        { path: "ngan-hang-de-thi", element: <Navigate to={`/${locale}/lop-hoc-cua-toi`} replace /> },
         { path: "cham-diem", element: <GradingPage /> },
         { path: "ket-qua-hoc-tap", element: <LearningResultsPage /> },
         { path: "ho-so-ca-nhan", element: <ProfilePage /> },

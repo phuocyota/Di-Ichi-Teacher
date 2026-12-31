@@ -78,3 +78,11 @@
 - File chính nằm trong `src/classroom-effects/`, `src/classroom-tools/`, `public/mediapipe/`, `src/components/OnlineClassroom/`, `src/pages/OnlineClassroom/TeacherClassroomPage.jsx`, socket hooks/subscription, vòng quay lesson planner và i18n. Chi tiết file, nguồn/giấy phép asset và bước kiểm thử nằm ở `.ai/features/online-classroom-engagement/IMPLEMENTATION_REPORT.md`.
 - Full Vitest 275/275 test, 43 file. Focused 81/81 test, 19 file. Chạy Vitest với `NODE_OPTIONS=--no-experimental-webstorage` trên Node v25.5.0. Build exit 0, 3.016 modules. Lint exit 0, 0 lỗi và 3 warning cũ. `git diff --check` pass.
 - Tiếp theo xác nhận browser, WebRTC, FPS thiết bị thấp và kiểm thử Teacher–Student với backend cô lập. Browser access host chưa khả dụng. Không commit, push, deploy, chạy backend hoặc migration.
+
+## 2026-12-18 — classroom-presentation-annotation / Claude / phân tích + thiết kế nháp
+- Viết REQUIREMENTS, ANALYSIS, DESIGN (nháp), STATE tại `/Users/se140866/code/work/di-ichi-workspace/.ai/features/classroom-presentation-annotation/`.
+- Nội dung: chú thích (vẽ/tẩy) trên slide đang trình chiếu + chế độ trình chiếu tập trung; đợt 2: chú thích screen share, cửa sổ nổi PiP, trình chiếu PDF.
+- Trạng thái: chờ chốt Q1–Q6. Chưa sửa code ứng dụng.
+- 2026-12-18 cập nhật: chốt Q1–Q5 (chia sẻ màn hình PowerPoint, chỉ giáo viên tẩy, nét trực tiếp); thiết kế v2 theo screen share; còn Q6/Q7.
+- 2026-12-18 cập nhật: user muốn server đọc PPTX → DESIGN v3 trình chiếu PPTX trong app (LibreOffice → ảnh slide), chú thích theo slide; chờ chốt đánh đổi + hạ tầng.
+- 2026-12-18 chốt: hoãn PPTX server; làm viết/xoá trên màn hình chia sẻ + cửa sổ Camera học sinh (Document PiP). DESIGN v4, TASKS, HANDOFF xong; awaiting_approval.

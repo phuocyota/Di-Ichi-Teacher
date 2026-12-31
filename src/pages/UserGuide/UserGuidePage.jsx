@@ -12,7 +12,7 @@ const destinations = {
   "giao-an": "/soan-giao-an",
   "hoc-lieu": "/thu-vien-bai-giang",
   "lop-online": "/lop-hoc-online",
-  "bai-tap": "/ngan-hang-bai-tap",
+  "bai-tap": "/lop-hoc-cua-toi",
 };
 
 export function UserGuidePage() {

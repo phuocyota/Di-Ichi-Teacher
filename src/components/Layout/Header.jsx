@@ -1,19 +1,15 @@
 import React from "react";
+import { TeacherAvatar } from "../../portal/TeacherAvatar.jsx";
 import { Bell, Menu } from "lucide-react";
 import { usePortal } from "../../portal/portalStore.js";
 import { Link } from "../../routes/localizedRouter.jsx";
 import { LanguageSwitcher } from "../Common/LanguageSwitcher.jsx";
 
 export const Header = ({ onMenu }) => {
-  const { data } = usePortal();
+  const { data, reminders = [] } = usePortal();
   const teacherName = data.profile.name;
-  const unread = data.notifications?.filter((n) => !n.readAt).length;
-  const initials = teacherName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(-2)
-    .map((s) => s[0])
-    .join("");
+  const unread = data.notifications?.filter((n) => !n.readAt).length ?? 0;
+  const count = unread + reminders.length;
   return (
     <header className="teacher-header">
       <div className="flex min-w-0 items-center gap-3">
@@ -39,17 +35,17 @@ export const Header = ({ onMenu }) => {
         <Link
           to="/dashboard#thong-bao"
           className="teacher-icon-button teacher-notification"
-          aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ""}`}
+          aria-label={`Thông báo (${count}), ${unread} chưa đọc, ${reminders.length} nhắc giao bài tập`}
         >
           <Bell size={19} />
-          {unread > 0 && <span className="teacher-unread" />}
+          {count > 0 && <span className="teacher-unread" />}
         </Link>
         <Link
           to="/ho-so-ca-nhan"
           className="teacher-profile-link"
           aria-label={`Hồ sơ ${teacherName}`}
         >
-          <span className="teacher-avatar">{initials}</span>
+          <TeacherAvatar />
           <span className="hidden sm:block">
             <strong className="block max-w-40 truncate">{teacherName}</strong>
             <small>Giáo viên</small>

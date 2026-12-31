@@ -115,17 +115,17 @@ describe("API portal screens", () => {
       "classes",
       "courses",
       "schedules",
-      "homework",
       "grading",
       "quiz",
-      "exam",
       "lesson",
       "material",
       "progress",
       "certificates",
       "achievements",
       "profile",
-    ].flatMap((mode) => ["TEACHER", "STUDENT"].map((role) => [mode, role])),
+    ]
+      .flatMap((mode) => ["TEACHER", "STUDENT"].map((role) => [mode, role]))
+      .concat([["homework", "STUDENT"]]),
   )(
     "renders %s for %s with an empty API response without fixtures or crashes",
     async (mode, role) => {
@@ -386,8 +386,15 @@ describe('Teacher timetable and provisional timekeeping', () => {
 });
 
 describe("Teacher API workflows", () => {
+  it("keeps the classes shortcut and removes the teacher bank shortcuts", async () => {
+    fetch.mockResolvedValue(ok(teacherData()));
+    mount("dashboard");
+    expect(await screen.findByRole("link", { name: "Lớp học của tôi" })).toHaveAttribute("href", "/vn/lop-hoc-cua-toi");
+    expect(screen.queryByRole("link", { name: /Bài tập|Quiz/ })).toBeNull();
+  });
   it("creates homework through the API and displays the reloaded record", async () => {
     const data = teacherData();
+    data.classes.unshift({ id: "other", name: "Lớp khác" });
     let writes = 0;
     fetch.mockImplementation(async (url, options) => {
       if (options.method === "POST") {
@@ -405,11 +412,17 @@ describe("Teacher API workflows", () => {
       }
       return ok(structuredClone(data));
     });
-    mount("homework");
+    mount("classes");
+    fireEvent.click((await screen.findAllByText("Xem lớp"))[0]);
+    fireEvent.click(screen.getByText("Bài tập"));
     fireEvent.click(await screen.findByText("Giao bài tập"));
-    fireEvent.change(screen.getByLabelText("Lớp học"), {
-      target: { value: "class-1" },
-    });
+    fireEvent.change(screen.getByLabelText("Tiêu đề"), { target: { value: "Draft" } });
+    fireEvent.click(screen.getByText("← Tất cả lớp"));
+    fireEvent.click(screen.getAllByText("Xem lớp")[1]);
+    fireEvent.click(screen.getByText("Bài tập"));
+    expect(screen.queryByLabelText("Tiêu đề")).toBeNull();
+    fireEvent.click(screen.getByText("Giao bài tập"));
+    expect(screen.queryByLabelText("Lớp học")).toBeNull();
     fireEvent.change(screen.getByLabelText("Tiêu đề"), {
       target: { value: "Bài tập mới API" },
     });
@@ -422,6 +435,13 @@ describe("Teacher API workflows", () => {
     fireEvent.click(screen.getByText("Lưu"));
     expect(await screen.findByText("Bài tập mới API")).toBeInTheDocument();
     expect(writes).toBe(1);
+    fireEvent.click(screen.getByText("Chỉnh sửa"));
+    expect(screen.queryByLabelText("Lớp học")).toBeNull();
+    fireEvent.click(screen.getByText("Lưu"));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/homework\/homework-1$/),
+      expect.objectContaining({ method: "PATCH", body: expect.stringContaining('"classId":"class-1"') }),
+    ));
   });
   it("searches grading by student name, blocks fractional grades, and reloads returned grades", async () => {
     const data = teacherData();
@@ -597,7 +617,7 @@ describe("Teacher API workflows", () => {
     expect(screen.queryByText("Học sinh API")).not.toBeInTheDocument();
     expect(writes).toBe(1);
   });
-  it("creates an exam using the existing record contract and scheduling fields", async () => {
+  it("creates a class quiz using the existing record contract and scheduling fields", async () => {
     const data = teacherData();
     fetch.mockImplementation(async (url, options) => {
       if (options.method === "POST") {
@@ -605,7 +625,7 @@ describe("Teacher API workflows", () => {
         const body = JSON.parse(options.body);
         expect(body).toMatchObject({
           classId: "class-1",
-          kind: "exam",
+          kind: "quiz",
           content: {
             title: "Đề API",
             duration: 15,
@@ -623,11 +643,11 @@ describe("Teacher API workflows", () => {
       }
       return ok(structuredClone(data));
     });
-    mount("exam");
-    fireEvent.click(await screen.findByText("Tạo ngân hàng đề thi"));
-    fireEvent.change(screen.getByLabelText("Lớp học"), {
-      target: { value: "class-1" },
-    });
+    mount("classes");
+    fireEvent.click(await screen.findByText("Xem lớp"));
+    fireEvent.click(screen.getByText("Quiz & đề thi"));
+    fireEvent.click(await screen.findByText("Tạo quiz & đề thi"));
+    expect(screen.queryByLabelText("Lớp học")).toBeNull();
     fireEvent.change(screen.getByLabelText("Tiêu đề"), {
       target: { value: "Đề API" },
     });

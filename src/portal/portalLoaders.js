@@ -41,6 +41,7 @@ export const SECTION_LOADERS = {
         startAt: s.startAt,
         endAt: s.endAt,
         status: s.status,
+        cancelledAt: s.cancelledAt,
         lessonNote: s.lessonNote,
         room: s.room,
         teacher: s.teacher,
